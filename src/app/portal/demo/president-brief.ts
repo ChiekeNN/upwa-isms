@@ -167,13 +167,13 @@ export function computePresidentBrief(data: DemoData) {
   if (onLeave.length) attention.push({ tone: "blue", text: `${onLeave.map((m) => `${m.title} ${m.firstName} ${m.lastName}`).join(", ")} on approved leave; classes are covered.` });
   if (!attention.length) attention.push({ tone: "blue", text: "Nothing needs your attention today. A quiet day is a good day." });
 
-  /* delivery log: daily at 4 PM on workdays, weekly Fridays 6 PM */
+  /* delivery log: daily at 4 PM on workdays, weekly Fridays 7 PM */
   const log: { kind: "daily" | "weekly"; at: string; state: "delivered" | "scheduled" }[] = [];
   for (let cursor = addDays(thisMonday, -7); cursor <= now; cursor = addDays(cursor, 1)) {
     const day = cursor.getDay();
     if (day === 5) {
       const at = addDays(cursor, 0);
-      at.setHours(18, 0, 0, 0);
+      at.setHours(19, 0, 0, 0);
       log.push({ kind: "weekly", at: at.toISOString(), state: at <= now ? "delivered" : "scheduled" });
     } else if (day >= 1 && day <= 4) {
       const at = new Date(cursor);
