@@ -336,7 +336,7 @@ function WorkspaceShell() {
                   <Sparkles size={18} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-upwa-navy">Interactive demonstration · {settings.session}, {termLabel(settings.currentTerm)}</p>
+                  <p className="text-sm font-bold text-upwa-navy">Super admin demonstration · all sections available · {settings.session}, {termLabel(settings.currentTerm)}</p>
                   <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-600">
                     Every pupil, parent, mark, invoice and message here is fictional but behaves exactly like the live
                     product: records can be created, viewed, edited and deleted, and your changes persist in this browser
