@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Scheduled delivery of the President's reports, on the same clock the portal
- * advertises: the daily brief at the close of work on weekdays, and the
+ * advertises: the daily brief at 7:00 PM every day, and the
  * comprehensive report on Friday evening (both West Africa Time).
  *
  * Unlike `cron/morning-brief`, this route needs no database: the demonstration
@@ -48,9 +48,9 @@ export async function GET(request: NextRequest) {
 
   for (const kind of kinds) {
     // Guard the schedule when it is invoked outside its slot (manual test runs).
-    const inSlot = kind === "daily" ? day >= 1 && day <= 5 : day === 5;
+    const inSlot = kind === "daily" || day === 5;
     if (!inSlot && request.nextUrl.searchParams.get("force") !== "1") {
-      results.push({ kind, delivered: false, detail: "Not in its delivery slot (weekdays for the daily brief, Friday for the weekly report)." });
+      results.push({ kind, delivered: false, detail: "Not in its delivery slot (every day for the daily brief, Friday for the weekly report)." });
       continue;
     }
     try {
