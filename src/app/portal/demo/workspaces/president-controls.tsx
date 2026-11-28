@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { DemoStatementUpload } from "./demo-statement-upload";
 import {
   AlertTriangle,
   BadgeCheck,
@@ -297,15 +297,8 @@ export function MoneyTrailView({ data, summary, recon, actions }: { data: DemoDa
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-upwa-blue-200 bg-upwa-blue-50 p-5">
-        <div className="max-w-xl">
-          <h3 className="font-bold text-upwa-navy">Upload a bank statement</h3>
-          <p className="mt-1 text-sm text-slate-700">Real statements belong in the secure school-records workspace, not this public demonstration. Sign in, choose Finance or Command Console, then select a school division to upload a CSV.</p>
-          <p className="mt-2 text-xs text-slate-600">An authorised reconciliation account and the reconciliation database migration are required. PDF and image statement imports are not available yet.</p>
-        </div>
-        <Link href="/portal/live" className="inline-flex min-h-11 items-center rounded-xl bg-upwa-navy px-5 py-3 text-sm font-semibold text-white hover:bg-upwa-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Bank statement upload →</Link>
-      </div>
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Demonstration only: these are sample records, not a connected bank feed or verified parent claims. Use the authenticated portal’s Finance / Command Console bank reconciliation panel for real statement imports and independent review.</div>
+      <DemoStatementUpload />
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Demonstration only: all sections are available for your presentation. These are browser-local sample records, not a connected bank feed or verified parent claims. Production records remain separate.</div>
       <Card>
         <CardHeader
           title="Three independent accounts of the same money"
