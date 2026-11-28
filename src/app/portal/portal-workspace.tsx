@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { ReconciliationWorkspace } from "./reconciliation-workspace";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ExecutiveConsole, FinanceWorkspace, MorningBrief, ResultsCentre, ScoresWorkspace } from "./advanced-workspaces";
@@ -270,13 +271,13 @@ export default function PortalWorkspace() {
         ) : view === "overview" ? (
           <Overview summary={summary} permissions={permissions} division={division} />
         ) : view === "executive" ? (
-          <ExecutiveConsole division={division} />
+          <><ExecutiveConsole division={division} /><ReconciliationWorkspace division={division} permissions={permissions} /></>
         ) : view === "scores" ? (
           <ScoresWorkspace division={division} permissions={permissions} />
         ) : view === "results" ? (
           <ResultsCentre division={division} canIssue={permissions.includes("results.publish")} />
         ) : view === "finance" ? (
-          <FinanceWorkspace division={division} permissions={permissions} />
+          <><FinanceWorkspace division={division} permissions={permissions} /><ReconciliationWorkspace division={division} permissions={permissions} /></>
         ) : view === "students" ? (
           <StudentList students={students} classes={classes} division={division} canCreate={permissions.includes("registry.manage") && division !== "ALL"} onCreated={loadModuleData} />
         ) : view === "staff" ? (

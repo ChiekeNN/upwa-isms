@@ -296,6 +296,7 @@ export function MoneyTrailView({ data, summary, recon, actions }: { data: DemoDa
 
   return (
     <div className="space-y-5">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Demonstration only: these are sample records, not a connected bank feed or verified parent claims. Use the authenticated portal’s Finance / Command Console bank reconciliation panel for real statement imports and independent review.</div>
       <Card>
         <CardHeader
           title="Three independent accounts of the same money"
