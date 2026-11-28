@@ -15,8 +15,10 @@ export function ReconciliationWorkspace({division,permissions}:{division:string;
  return <section className="my-6 space-y-4 rounded-3xl border border-slate-200 bg-white p-6">
  <h2 className="text-xl font-bold text-upwa-navy">Bank reconciliation · live records</h2>
  <p className="text-sm text-slate-600">Compare bank credits with recorded payments and parent evidence. Suggestions never confirm a payment automatically. Select one school division to import. An independent reviewer must approve matches.</p>
+ {division==='ALL'&&<p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-900">To see the upload form, select a specific school division using the portal’s division selector above.</p>}
+ {!canImport&&<p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Your account has read-only access here. An administrator must grant the finance.reconcile permission before you can upload statements.</p>}
  {error&&<p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-800">{error}</p>}
- {canImport&&division!=='ALL'&&<details><summary className="cursor-pointer font-semibold">Import a bank statement (CSV)</summary>
+ {canImport&&division!=='ALL'&&<details open><summary className="cursor-pointer font-semibold">Import a bank statement (CSV)</summary>
  <p className="my-3 text-sm">Required columns: <code>date,reference,description,amount</code>. ISO dates (YYYY-MM-DD); positive credits, negative debits; unique bank references. Include every transaction so balances reconcile. Original CSV is retained privately. PDF/OCR and bank connections are not enabled.</p>
  <form onSubmit={upload} className="grid gap-3 sm:grid-cols-2">
  {['account','start','end','opening','closing'].map(name=><label key={name} className="text-sm capitalize">{name}{name==='account'?' (bank + masked account identifier)':''}<input required name={name} type={['start','end'].includes(name)?'date':['opening','closing'].includes(name)?'number':'text'} step="0.01" maxLength={120} className="mt-1 block w-full rounded-lg border p-2"/></label>)}
