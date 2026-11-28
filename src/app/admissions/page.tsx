@@ -124,10 +124,19 @@ export default function AdmissionsPage() {
   return (
     <main className="min-h-screen bg-upwa-canvas px-4 py-8 sm:px-6">
       <div className="mx-auto max-w-5xl">
-        <Link href="/" className="inline-flex items-center gap-3">
-          <Image src="/upwa-logo.png" alt="UPWA International Schools" width={180} height={200} className="h-12 w-11 object-contain" />
-          <span className="font-semibold text-upwa-navy">UPWA International Schools</span>
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link href="/" className="inline-flex items-center gap-3">
+            <Image src="/upwa-logo.png" alt="UPWA International Schools" width={180} height={200} className="h-12 w-11 object-contain" />
+            <span className="font-semibold text-upwa-navy">UPWA International Schools</span>
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-upwa-navy transition-colors hover:border-upwa-blue-700 hover:bg-upwa-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-upwa-blue-700 focus-visible:ring-offset-2"
+          >
+            <span aria-hidden="true">←</span>
+            Back to home
+          </Link>
+        </div>
         <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_0.8fr]">
           <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-upwa-blue-700">Admissions</p>
