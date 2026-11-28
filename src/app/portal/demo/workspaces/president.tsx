@@ -73,7 +73,7 @@ import {
  * nobody able to tell a correction from a cover-up.
  *
  * The daily brief is prepared at the close of work; the comprehensive report
- * lands every Friday at 6:00 PM; both travel to her inbox as PDFs.
+ * lands every Friday at 7:00 PM; both travel to her inbox as PDFs.
  */
 
 const CATEGORY_COLOURS: Record<string, string> = {
@@ -373,7 +373,7 @@ export function PresidentWorkspace() {
           <dl className="grid w-full max-w-sm grid-cols-1 gap-2.5">
             {[
               { icon: Mail, label: "Daily brief PDF", value: `Every workday, 4:00 PM → ${settings.presidentEmail}` },
-              { icon: FileDown, label: "Weekly comprehensive report", value: `Every Friday, 6:00 PM → ${settings.presidentEmail}` },
+              { icon: FileDown, label: "Weekly comprehensive report", value: `Every Friday, 7:00 PM → ${settings.presidentEmail}` },
             ].map((item) => (
               <div key={item.label} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 backdrop-blur-sm">
                 <item.icon size={16} className="mt-0.5 shrink-0 text-upwa-orange-400" />
@@ -707,12 +707,12 @@ export function PresidentWorkspace() {
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="max-w-2xl">
               <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-upwa-orange-400">
-                <Clock3 size={13} /> Every Friday, 6:00 PM
+                <Clock3 size={13} /> Every Friday, 7:00 PM
               </p>
               <h3 className="mt-3 font-display text-2xl font-bold sm:text-3xl">The weekly comprehensive report</h3>
               <p className="mt-3 text-sm leading-6 text-slate-300">
                 One document that tells the whole week: attendance against last week, every naira in and out, each department&apos;s position, admissions movement
-                and the watch-list. It lands in your inbox as a PDF at 6:00 PM every Friday — last delivered {formatLongDate(iso(brief.lastFriday))}, next on{" "}
+                and the watch-list. Automatic PDF delivery is scheduled for 7:00 PM West Africa Time every Friday to the registered report account once the school’s email service is configured. You can still email or download it immediately using the buttons here. Demo schedule: previous report {formatLongDate(iso(brief.lastFriday))}, next on{" "}
                 {formatLongDate(iso(brief.nextFriday))}.
               </p>
             </div>
@@ -792,7 +792,7 @@ export function PresidentWorkspace() {
                       </p>
                       <p className="truncate text-[10px] text-slate-400">
                         {weekdayOf(iso(new Date(entry.at)))}, {formatDate(iso(new Date(entry.at)))} ·{" "}
-                        {new Date(entry.at).getHours() === 18 ? "6:00 PM" : "4:00 PM"}
+                        {entry.kind === "weekly" ? "7:00 PM" : "4:00 PM"}
                       </p>
                     </div>
                     <Badge tone={entry.state === "delivered" ? "green" : "orange"}>{entry.state === "delivered" ? "Delivered" : "Scheduled"}</Badge>

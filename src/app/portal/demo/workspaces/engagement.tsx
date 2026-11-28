@@ -698,7 +698,7 @@ export function SettingsWorkspace() {
             <p className="mt-0.5 text-xs text-slate-500">Where the President&apos;s PDF briefs are delivered, and when.</p>
           </div>
           <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-panel">
-            <Field label="President's report email" hint="The daily close-of-work brief (4:00 PM, workdays) and the weekly comprehensive report (Fridays, 6:00 PM) are generated as PDFs and mailed to the address on file. This demonstration records the address here and prints it on the report footer; the school's mail service sends to the recipient its administrator has configured, so the two are kept apart by design.">
+            <Field label="President's report email" hint="The daily close-of-work brief (4:00 PM, workdays) and the weekly comprehensive report (Fridays, 7:00 PM) are generated as PDFs and mailed to the address on file. This demonstration records the address here and prints it on the report footer; the school's mail service sends to the recipient its administrator has configured, so the two are kept apart by design.">
               <div className="flex flex-wrap gap-2.5">
                 <input
                   type="email"
@@ -726,7 +726,7 @@ export function SettingsWorkspace() {
             </Field>
             <ul className="space-y-2 text-xs leading-5 text-slate-600">
               <li className="flex gap-2"><span className="font-bold text-upwa-navy">Daily:</span> close-of-work summary of attendance, money in and out, admissions and welfare — every workday at 4:00 PM.</li>
-              <li className="flex gap-2"><span className="font-bold text-upwa-navy">Weekly:</span> the comprehensive report with week-on-week comparisons and every department's position — Fridays at 6:00 PM.</li>
+              <li className="flex gap-2"><span className="font-bold text-upwa-navy">Weekly:</span> the comprehensive report with week-on-week comparisons and every department's position — Fridays at 7:00 PM.</li>
             </ul>
           </div>
 

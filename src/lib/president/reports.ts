@@ -10,7 +10,7 @@ import { naira } from "@/app/portal/demo/format";
  * Two entry points share this module so the email is always the same report:
  *
  *   - `/api/cron/president-report` builds it here on schedule (workdays 4:00 PM
- *     and Fridays 6:00 PM, West Africa Time).
+ *     and Fridays 7:00 PM, West Africa Time).
  *   - `/api/president/dispatch` mails the copy the browser already has open,
  *     so anything she changed in the demo portal is reflected.
  *
@@ -87,7 +87,7 @@ export function reportHtml(kind: ReportKind, brief: ReturnType<typeof computePre
   <div style="background:#0b2e46;padding:20px 24px">
     <p style="margin:0;text-transform:uppercase;letter-spacing:.08em;color:#f39a1e;font-size:12px;font-weight:700">UPWA International Group of Schools</p>
     <h1 style="margin:6px 0 0;color:#fff;font-size:21px">${kind === "daily" ? "The President&rsquo;s Daily Brief" : "The President&rsquo;s Weekly Comprehensive Report"}</h1>
-    <p style="margin:6px 0 0;color:#cbd5e1;font-size:13px">${kind === "daily" ? "Prepared at the close of work, 4:00 PM" : "Prepared Friday, 6:00 PM"} &middot; West Africa Time</p>
+    <p style="margin:6px 0 0;color:#cbd5e1;font-size:13px">${kind === "daily" ? "Prepared at the close of work, 4:00 PM" : "Prepared Friday, 7:00 PM"} &middot; West Africa Time</p>
   </div>
   <div style="padding:22px 24px">
     <p style="margin:0 0 14px;font-size:14px;line-height:1.6">Good day, Dr. Chike. Your ${kind === "daily" ? "close-of-work brief" : "weekly report"} is attached as a PDF. Here is the short version.</p>
