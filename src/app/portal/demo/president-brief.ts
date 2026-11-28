@@ -167,23 +167,17 @@ export function computePresidentBrief(data: DemoData) {
   if (onLeave.length) attention.push({ tone: "blue", text: `${onLeave.map((m) => `${m.title} ${m.firstName} ${m.lastName}`).join(", ")} on approved leave; classes are covered.` });
   if (!attention.length) attention.push({ tone: "blue", text: "Nothing needs your attention today. A quiet day is a good day." });
 
-  /* delivery log: daily at 4 PM on workdays, weekly Fridays 7 PM */
+  /* Demo delivery schedule: daily at 7 PM, plus the weekly report on Fridays. */
   const log: { kind: "daily" | "weekly"; at: string; state: "delivered" | "scheduled" }[] = [];
   for (let cursor = addDays(thisMonday, -7); cursor <= now; cursor = addDays(cursor, 1)) {
-    const day = cursor.getDay();
-    if (day === 5) {
-      const at = addDays(cursor, 0);
-      at.setHours(19, 0, 0, 0);
-      log.push({ kind: "weekly", at: at.toISOString(), state: at <= now ? "delivered" : "scheduled" });
-    } else if (day >= 1 && day <= 4) {
-      const at = new Date(cursor);
-      at.setHours(16, 0, 0, 0);
-      log.push({ kind: "daily", at: at.toISOString(), state: at <= now ? "delivered" : "scheduled" });
+    const at = new Date(cursor);
+    at.setHours(19, 0, 0, 0);
+    const state = at <= now ? "delivered" : "scheduled";
+    log.push({ kind: "daily", at: at.toISOString(), state });
+    if (cursor.getDay() === 5) {
+      log.push({ kind: "weekly", at: at.toISOString(), state });
     }
   }
-  const todayClose = new Date(now);
-  todayClose.setHours(16, 0, 0, 0);
-  if (now.getDay() >= 1 && now.getDay() <= 5) log.push({ kind: "daily", at: todayClose.toISOString(), state: todayClose <= now ? "delivered" : "scheduled" });
 
   const marksOnFile = scores.length;
   const nextFriday = addDays(thisMonday, 4);

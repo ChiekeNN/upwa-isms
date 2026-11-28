@@ -196,7 +196,7 @@ export function PresidentWorkspace() {
   const { settings } = data;
   const hour = brief.now.getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const closeOfWork = hour >= 16;
+  const closeOfWork = hour >= 19;
 
   async function downloadPdf(kind: "daily" | "weekly") {
     if (!data) return;
@@ -363,7 +363,7 @@ export function PresidentWorkspace() {
             <p className="mt-3 text-sm leading-6 text-slate-300">
               {closeOfWork
                 ? `Your close-of-work brief for ${weekdayOf(brief.today)}, ${formatLongDate(brief.today)} is ready — everything that happened in and around the school today, in plain words.`
-                : `Here is the live position for ${weekdayOf(brief.today)}, ${formatLongDate(brief.today)}. The close-of-work brief is prepared automatically at 4:00 PM.`}
+                : `Here is the live position for ${weekdayOf(brief.today)}, ${formatLongDate(brief.today)}. The close-of-work brief is prepared automatically at 7:00 PM.`}
             </p>
             <p className="mt-4 flex items-center gap-2 text-xs text-slate-400">
               <Lock size={13} className="text-upwa-orange-400" />
@@ -372,7 +372,7 @@ export function PresidentWorkspace() {
           </div>
           <dl className="grid w-full max-w-sm grid-cols-1 gap-2.5">
             {[
-              { icon: Mail, label: "Daily brief PDF", value: `Every workday, 4:00 PM → ${settings.presidentEmail}` },
+              { icon: Mail, label: "Daily brief PDF", value: `Every day, 7:00 PM → ${settings.presidentEmail}` },
               { icon: FileDown, label: "Weekly comprehensive report", value: `Every Friday, 7:00 PM → ${settings.presidentEmail}` },
             ].map((item) => (
               <div key={item.label} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 backdrop-blur-sm">
@@ -605,7 +605,7 @@ export function PresidentWorkspace() {
             title={closeOfWork ? "Today, at the close of work" : "Today so far"}
             subtitle={`${weekdayOf(brief.latestRegister)}, ${formatLongDate(brief.latestRegister)} · written the way you would say it`}
             icon={<Sparkles size={18} />}
-            action={<Badge tone={closeOfWork ? "green" : "orange"}>{closeOfWork ? "Brief ready" : "Updates at 4:00 PM"}</Badge>}
+            action={<Badge tone={closeOfWork ? "green" : "orange"}>{closeOfWork ? "Brief ready" : "Updates at 7:00 PM"}</Badge>}
           />
           <ul className="space-y-4">
             {[
@@ -792,7 +792,7 @@ export function PresidentWorkspace() {
                       </p>
                       <p className="truncate text-[10px] text-slate-400">
                         {weekdayOf(iso(new Date(entry.at)))}, {formatDate(iso(new Date(entry.at)))} ·{" "}
-                        {entry.kind === "weekly" ? "7:00 PM" : "4:00 PM"}
+                        7:00 PM
                       </p>
                     </div>
                     <Badge tone={entry.state === "delivered" ? "green" : "orange"}>{entry.state === "delivered" ? "Delivered" : "Scheduled"}</Badge>
