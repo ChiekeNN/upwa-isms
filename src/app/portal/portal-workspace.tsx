@@ -96,7 +96,7 @@ export default function PortalWorkspace() {
   const loadMe = useCallback(async () => {
     const response = await fetch("/api/portal/me", { cache: "no-store" });
     if (response.status === 401) {
-      router.replace("/login");
+      router.replace("/portal/live/login");
       return;
     }
     const result = await response.json();
