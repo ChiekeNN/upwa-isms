@@ -75,6 +75,8 @@ export function divisionOfClass(className: SchoolClass): DivisionCode {
 
 export type Guardian = {
   id: string;
+  /** Browser-local compressed profile photograph in the demonstration. */
+  photoUrl?: string;
   title: string;
   fullName: string;
   relationship: "Mother" | "Father" | "Guardian" | "Aunt" | "Uncle";
@@ -86,6 +88,8 @@ export type Guardian = {
 
 export type Student = {
   id: string;
+  /** Browser-local compressed profile photograph in the demonstration. */
+  photoUrl?: string;
   admissionNumber: string;
   firstName: string;
   otherName: string;
@@ -116,6 +120,8 @@ export type StaffRole =
 
 export type Staff = {
   id: string;
+  /** Browser-local compressed profile photograph in the demonstration. */
+  photoUrl?: string;
   staffNumber: string;
   title: string;
   firstName: string;
