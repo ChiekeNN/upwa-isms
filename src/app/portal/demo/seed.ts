@@ -27,6 +27,7 @@ import {
   type TermCode,
 } from "./types";
 import { buildIntegrityRecords } from "./seed-integrity";
+import { ensureStaffLeadership } from "./staff-directory";
 
 /**
  * Synthetic demonstration dataset for the UPWA-ISMS portal preview.
@@ -318,7 +319,7 @@ function buildStaff(): Staff[] {
     ["Mr.", "Joseph", "Etim", "MALE", "Subject Teacher", "Agricultural Science", "JSS 1–3", "0703 995 2284"],
   ];
 
-  return seeds.map(([title, firstName, lastName, gender, role, subject, assignedClass, phone], index) => ({
+  return ensureStaffLeadership(seeds.map(([title, firstName, lastName, gender, role, subject, assignedClass, phone], index) => ({
     id: `stf-${pad(index + 1, 3)}`,
     staffNumber: `UPWA/STF/${pad(index + 21, 3)}`,
     title,
@@ -332,7 +333,7 @@ function buildStaff(): Staff[] {
     email: `${firstName.toLowerCase()}.${lastName.toLowerCase().replace(/[^a-z]/g, "")}@upwaschools.ng`,
     employmentDate: `${2016 + (index % 9)}-01-${pad(between(9, 20), 2)}`,
     status: index === 15 ? ("ON_LEAVE" as const) : index === 13 ? ("RESIGNED" as const) : ("ACTIVE" as const),
-  }));
+  })));
 }
 
 function buildSubjects(staff: Staff[]): Subject[] {

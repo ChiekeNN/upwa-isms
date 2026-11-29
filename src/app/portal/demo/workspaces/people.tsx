@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useDemo } from "../store";
 import { profilePhoto } from "../photos";
+import { isStaffLeadership, orderStaffDirectory } from "../staff-directory";
 import { ProfilePhoto } from "./profile-photo";
 import {
   Avatar,
@@ -781,7 +782,7 @@ export function StaffWorkspace() {
   const viewing = staff.find(person => person.id === viewingId);
 
   const schema: FieldSchema[] = [
-    { name: "title", label: "Title", type: "select", options: ["Mr.", "Mrs.", "Miss", "Ms.", "Dr.", "Engr.", "Pastor"], required: true },
+    { name: "title", label: "Title", type: "select", options: ["Mr.", "Mrs.", "Miss", "Ms.", "Dr.", "Professor (Mrs.)", "Engr.", "Pastor"], required: true },
     { name: "firstName", label: "First name", required: true },
     { name: "lastName", label: "Surname", required: true },
     { name: "gender", label: "Gender", type: "select", options: ["FEMALE", "MALE"], required: true },
@@ -790,7 +791,7 @@ export function StaffWorkspace() {
       label: "Role",
       type: "select",
       required: true,
-      options: ["Head Teacher", "Principal", "Vice Principal", "Class Teacher", "Subject Teacher", "Bursar", "Administrator", "Counsellor", "ICT Officer"],
+      options: ["UPWA President", "UPWA Vice President", "Principal", "Vice Principal", "Head Teacher", "Class Teacher", "Subject Teacher", "Bursar", "Administrator", "Counsellor", "ICT Officer"],
     },
     { name: "subject", label: "Subject taught", placeholder: "Mathematics (use — if none)" },
     { name: "assignedClass", label: "Assigned class / unit", placeholder: "Primary 4A" },
@@ -832,7 +833,7 @@ export function StaffWorkspace() {
         </div>
       ),
     },
-    { key: "role", header: "Role", render: (row) => <Badge tone={row.role.includes("Principal") || row.role === "Head Teacher" ? "navy" : "blue"}>{row.role}</Badge> },
+    { key: "role", header: "Role", render: (row) => <Badge tone={isStaffLeadership(row.role) ? "navy" : "blue"}>{row.role}</Badge> },
     { key: "subject", header: "Subject / assignment", hideBelow: "md", render: (row) => (
       <div>
         <p className="text-slate-800">{row.subject}</p>
@@ -862,16 +863,16 @@ export function StaffWorkspace() {
         <StatCard label="Teaching & non-teaching staff" value={String(staff.length)} note={`${staff.filter((s) => s.status === "ACTIVE").length} currently active`} icon={<School size={19} />} />
         <StatCard label="Class teachers" value={String(staff.filter((s) => s.role === "Class Teacher").length)} note="One per class arm" icon={<UserCheck size={19} />} tone="green" />
         <StatCard label="Subject teachers" value={String(staff.filter((s) => s.role === "Subject Teacher").length)} note={`${subjects.length} subjects on the timetable`} icon={<GraduationCap size={19} />} tone="violet" />
-        <StatCard label="Leadership" value={String(staff.filter((s) => ["Head Teacher", "Principal", "Vice Principal"].includes(s.role)).length)} note="Head Teacher (primary) · Principal (secondary)" icon={<Users size={19} />} tone="orange" />
+        <StatCard label="Leadership" value={String(staff.filter((s) => isStaffLeadership(s.role)).length)} note="President · Vice President · Principal · Vice Principal · Head Teacher" icon={<Users size={19} />} tone="orange" />
       </div>
 
       <DataTable
         onView={(row) => setViewingId(row.id)}
-        rows={staff}
+        rows={orderStaffDirectory(staff)}
         columns={columns}
         getId={(row) => row.id}
         title="Staff directory"
-        subtitle="Choose View record for a full profile, photograph and upload controls."
+        subtitle="Leadership first: President, Vice President, Principal, Vice Principal, Head Teacher, then other staff. Choose View record for profiles and photographs."
         searchPlaceholder="Search staff, role or subject…"
         addLabel="Add staff member"
         onAdd={() => { setValues(blankFrom(schema, { title: "Mrs.", gender: "FEMALE", role: "Subject Teacher", status: "ACTIVE" })); setCreating(true); setEditing(null); }}
