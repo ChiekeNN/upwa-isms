@@ -15,6 +15,8 @@ import {
   Users,
 } from "lucide-react";
 import { useDemo } from "../store";
+import { profilePhoto } from "../photos";
+import { ProfilePhoto } from "./profile-photo";
 import {
   Avatar,
   Badge,
@@ -198,7 +200,7 @@ export function StudentsWorkspace() {
       searchValue: (row) => `${row.firstName} ${row.otherName} ${row.lastName} ${row.admissionNumber}`,
       render: (row) => (
         <div className="flex items-center gap-3">
-          <Avatar name={`${row.firstName} ${row.lastName}`} />
+          <Avatar name={`${row.firstName} ${row.lastName}`} src={profilePhoto("students", row)} />
           <div className="min-w-0">
             <p className="truncate font-semibold text-slate-800">
               {row.lastName}, {row.firstName} {row.otherName}
@@ -410,7 +412,7 @@ export function StudentsWorkspace() {
             {viewTab === "profile" ? (
               <div className="flex flex-col gap-5 sm:flex-row">
                 <div className="flex flex-col items-center gap-3 rounded-2xl bg-upwa-canvas p-5 sm:w-48">
-                  <Avatar name={`${viewing.firstName} ${viewing.lastName}`} size="lg" />
+                  <ProfilePhoto key={viewing.id} kind="students" id={viewing.id} name={fullName(viewing)} />
                   <p className="text-center font-display text-sm font-bold text-upwa-navy">{fullName(viewing)}</p>
                   <StatusBadge status={viewing.status} />
                 </div>
@@ -618,6 +620,7 @@ export function StudentsWorkspace() {
 
 export function GuardiansWorkspace() {
   const { data, create, update, remove, notify } = useDemo();
+  const [viewingId, setViewingId] = useState<string | null>(null);
   const [editing, setEditing] = useState<Guardian | null>(null);
   const [creating, setCreating] = useState(false);
   const [values, setValues] = useState<FormValues>({});
@@ -625,6 +628,7 @@ export function GuardiansWorkspace() {
 
   if (!data) return null;
   const { guardians, students } = data;
+  const viewing = guardians.find(person => person.id === viewingId);
 
   const schema: FieldSchema[] = [
     { name: "title", label: "Title", type: "select", options: ["Mr.", "Mrs.", "Miss", "Ms.", "Dr.", "Engr.", "Alhaji", "Chief", "Pastor"], required: true },
@@ -665,7 +669,7 @@ export function GuardiansWorkspace() {
       searchValue: (row) => `${row.title} ${row.fullName} ${row.phone} ${row.email} ${row.occupation}`,
       render: (row) => (
         <div className="flex items-center gap-3">
-          <Avatar name={row.fullName} />
+          <Avatar name={row.fullName} src={profilePhoto("guardians", row)} />
           <div>
             <p className="font-semibold text-slate-800">{row.title} {row.fullName}</p>
             <p className="text-[11px] text-slate-500">{row.relationship} · {row.occupation}</p>
@@ -705,11 +709,12 @@ export function GuardiansWorkspace() {
   return (
     <div className="space-y-5">
       <DataTable
+        onView={(row) => setViewingId(row.id)}
         rows={guardians}
         columns={columns}
         getId={(row) => row.id}
         title="Parents & guardians directory"
-        subtitle="Contact records used for SMS and email broadcasts, pickup authorisation and fee reminders."
+        subtitle="Choose View record to see a profile and upload or change its photograph."
         searchPlaceholder="Search name, phone or email…"
         addLabel="Add guardian"
         onAdd={openCreate}
@@ -721,6 +726,13 @@ export function GuardiansWorkspace() {
         onDelete={(row) => (wardsOf(row.id).length ? notify("Cannot delete", "danger", `${row.fullName} is linked to ${wardsOf(row.id).length} pupil record(s). Reassign or remove them first.`) : setPendingDelete(row))}
         pageSize={10}
       />
+
+      <Modal open={Boolean(viewing)} onClose={() => setViewingId(null)} title={viewing ? `${viewing.title} ${viewing.fullName}` : "Guardian profile"} subtitle="Parent / guardian profile and photograph">
+        {viewing && <div className="grid gap-6 sm:grid-cols-[180px_1fr]">
+          <ProfilePhoto key={viewing.id} kind="guardians" id={viewing.id} name={viewing.fullName} />
+          <div><DetailRow label="Relationship">{viewing.relationship}</DetailRow><DetailRow label="Phone">{viewing.phone}</DetailRow><DetailRow label="Email">{viewing.email || "—"}</DetailRow><DetailRow label="Occupation">{viewing.occupation || "—"}</DetailRow><DetailRow label="Address">{viewing.address || "—"}</DetailRow><DetailRow label="Linked pupils">{wardsOf(viewing.id).map(p => `${fullName(p)} (${p.className} ${p.arm})`).join(", ") || "No pupils linked"}</DetailRow></div>
+        </div>}
+      </Modal>
 
       <Modal
         open={creating || Boolean(editing)}
@@ -758,6 +770,7 @@ export function GuardiansWorkspace() {
 
 export function StaffWorkspace() {
   const { data, create, update, remove, notify } = useDemo();
+  const [viewingId, setViewingId] = useState<string | null>(null);
   const [editing, setEditing] = useState<Staff | null>(null);
   const [creating, setCreating] = useState(false);
   const [values, setValues] = useState<FormValues>({});
@@ -765,6 +778,7 @@ export function StaffWorkspace() {
 
   if (!data) return null;
   const { staff, subjects } = data;
+  const viewing = staff.find(person => person.id === viewingId);
 
   const schema: FieldSchema[] = [
     { name: "title", label: "Title", type: "select", options: ["Mr.", "Mrs.", "Miss", "Ms.", "Dr.", "Engr.", "Pastor"], required: true },
@@ -810,7 +824,7 @@ export function StaffWorkspace() {
       searchValue: (row) => `${row.title} ${row.firstName} ${row.lastName} ${row.role} ${row.subject} ${row.staffNumber}`,
       render: (row) => (
         <div className="flex items-center gap-3">
-          <Avatar name={`${row.firstName} ${row.lastName}`} />
+          <Avatar name={`${row.firstName} ${row.lastName}`} src={profilePhoto("staff", row)} />
           <div>
             <p className="font-semibold text-slate-800">{row.title} {row.firstName} {row.lastName}</p>
             <p className="font-mono text-[11px] text-slate-500">{row.staffNumber}</p>
@@ -852,11 +866,12 @@ export function StaffWorkspace() {
       </div>
 
       <DataTable
+        onView={(row) => setViewingId(row.id)}
         rows={staff}
         columns={columns}
         getId={(row) => row.id}
         title="Staff directory"
-        subtitle="Roles, subject assignments and contact details."
+        subtitle="Choose View record for a full profile, photograph and upload controls."
         searchPlaceholder="Search staff, role or subject…"
         addLabel="Add staff member"
         onAdd={() => { setValues(blankFrom(schema, { title: "Mrs.", gender: "FEMALE", role: "Subject Teacher", status: "ACTIVE" })); setCreating(true); setEditing(null); }}
@@ -868,6 +883,13 @@ export function StaffWorkspace() {
         onDelete={setPendingDelete}
         pageSize={10}
       />
+
+      <Modal open={Boolean(viewing)} onClose={() => setViewingId(null)} title={viewing ? `${viewing.title} ${viewing.firstName} ${viewing.lastName}` : "Staff profile"} subtitle={viewing?.staffNumber}>
+        {viewing && <div className="grid gap-6 sm:grid-cols-[180px_1fr]">
+          <ProfilePhoto key={viewing.id} kind="staff" id={viewing.id} name={`${viewing.firstName} ${viewing.lastName}`} />
+          <div><DetailRow label="Staff number">{viewing.staffNumber}</DetailRow><DetailRow label="Gender">{viewing.gender}</DetailRow><DetailRow label="Role">{viewing.role}</DetailRow><DetailRow label="Subject">{viewing.subject || "—"}</DetailRow><DetailRow label="Assignment">{viewing.assignedClass || "—"}</DetailRow><DetailRow label="Phone">{viewing.phone}</DetailRow><DetailRow label="Email">{viewing.email || "—"}</DetailRow><DetailRow label="Employed">{viewing.employmentDate ? formatDate(viewing.employmentDate) : "—"}</DetailRow><DetailRow label="Status"><StatusBadge status={viewing.status} /></DetailRow></div>
+        </div>}
+      </Modal>
 
       <Modal
         open={creating || Boolean(editing)}

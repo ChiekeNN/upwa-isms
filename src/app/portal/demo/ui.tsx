@@ -228,14 +228,18 @@ export function StatCard({
   );
 }
 
-export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
+export function Avatar({ name, src, size = "md" }: { name: string; src?: string; size?: "sm" | "md" | "lg" }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const sizes = { sm: "h-8 w-8 text-[10px]", md: "h-10 w-10 text-xs", lg: "h-14 w-14 text-base" };
   return (
     <span
       className={`flex shrink-0 items-center justify-center rounded-full font-bold ${sizes[size]} ${avatarTone(name)}`}
       aria-hidden="true"
     >
-      {initialsOf(name)}
+      {src && failedSrc !== src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" onError={() => setFailedSrc(src)} className="h-full w-full rounded-full object-cover" />
+      ) : initialsOf(name)}
     </span>
   );
 }

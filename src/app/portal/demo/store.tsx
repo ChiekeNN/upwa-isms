@@ -113,7 +113,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         JSON.stringify({ version: STORAGE_VERSION, session: data.settings.session, data }),
       );
     } catch {
-      // Storage may be unavailable (private browsing); the demo still works in memory.
+      // Photos can fill browser storage. Never imply that an in-memory change survived a refresh.
+      setToasts((current) => current.some((toast) => toast.id === "demo-storage-full") ? current : [...current.slice(-3), {
+        id: "demo-storage-full", tone: "danger", message: "Browser storage could not be saved",
+        detail: "Your latest changes are available for this session only and may be lost on refresh. Restore some demo photos or free browser storage.",
+      }]);
     }
   }, [data, ready]);
 
