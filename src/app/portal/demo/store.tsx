@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { academicContext, buildDemoData } from "./seed";
+import { ensureStaffLeadership } from "./staff-directory";
 import { uid } from "./format";
 import type { CollectionKey, DemoData, EntityOf } from "./types";
 
@@ -83,12 +84,12 @@ function readStored(): DemoData | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { version?: number; session?: string; data?: DemoData };
+    const parsed = JSON.parse(raw) as { version?: number; session?: string; staffLeadershipVersion?: number; data?: DemoData };
     if (parsed.version !== STORAGE_VERSION || !parsed.data) return null;
     // Reseed when the stored snapshot belongs to a different academic session so
     // the demo never presents last term's dates as current.
     if (parsed.session !== academicContext().session) return null;
-    return parsed.data;
+    return parsed.staffLeadershipVersion === 1 ? parsed.data : { ...parsed.data, staff: ensureStaffLeadership(parsed.data.staff) };
   } catch {
     return null;
   }
@@ -110,7 +111,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ version: STORAGE_VERSION, session: data.settings.session, data }),
+        JSON.stringify({ version: STORAGE_VERSION, session: data.settings.session, staffLeadershipVersion: 1, data }),
       );
     } catch {
       // Photos can fill browser storage. Never imply that an in-memory change survived a refresh.

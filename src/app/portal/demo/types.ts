@@ -108,6 +108,8 @@ export type Student = {
 };
 
 export type StaffRole =
+  | "UPWA President"
+  | "UPWA Vice President"
   | "Head Teacher"
   | "Principal"
   | "Vice Principal"
