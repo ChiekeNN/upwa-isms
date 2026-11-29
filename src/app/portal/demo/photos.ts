@@ -1,10 +1,36 @@
 import type { Guardian, Staff, Student } from './types';
 export type PhotoKind = 'students' | 'guardians' | 'staff';
-/** Fictional AI-generated placeholders, reused across demo records, not identities. */
-export function profilePhoto(kind: PhotoKind, person: { photoUrl?: string; gender?: string; relationship?: string; title?: string }) {
+/** Fictional AI-generated assets; stable defaults never replace an uploaded photo. */
+export const DEMO_PORTRAITS = {
+  girls: ['girl-young', 'pupil-girl', 'girl-teen'],
+  boys: ['boy-young', 'pupil-boy', 'boy-teen'],
+  women: ['adult-woman', 'woman-2', 'woman-3', 'woman-4'],
+  men: ['adult-man', 'man-2', 'man-3', 'man-4'],
+} as const;
+
+function portraitIndex(id: string, length: number) {
+  let hash = 0;
+  for (const char of id) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0;
+  return hash % length;
+}
+
+export function profilePhoto(kind: PhotoKind, person: { id?: string; photoUrl?: string; gender?: string; relationship?: string; title?: string; className?: string }) {
   if (person.photoUrl) return person.photoUrl;
   const female = person.gender ? person.gender === 'FEMALE' : ['Mother','Aunt'].includes(person.relationship ?? '') || ['Mrs.','Miss','Ms.'].includes(person.title ?? '');
-  return `/demo-portraits/${kind === 'students' ? (female ? 'pupil-girl' : 'pupil-boy') : (female ? 'adult-woman' : 'adult-man')}.jpg`;
+  let candidates: readonly string[];
+  if (kind === 'students') {
+    const pool = female ? DEMO_PORTRAITS.girls : DEMO_PORTRAITS.boys;
+    const level = person.className ?? '';
+    // Approximate school stages; no changing clock or random choice on refresh.
+    if (/Crèche|Pre-Nursery|Nursery/.test(level)) candidates = [pool[0]];
+    else if (/^Primary [12]$/.test(level)) candidates = pool.slice(0, 2);
+    else if (/^Primary/.test(level)) candidates = [pool[1]];
+    else if (/^JSS [12]$/.test(level)) candidates = pool.slice(1);
+    else if (/^(JSS|SSS)/.test(level)) candidates = [pool[2]];
+    else candidates = person.id ? pool : [pool[1]];
+  } else candidates = female ? DEMO_PORTRAITS.women : DEMO_PORTRAITS.men;
+  const index = person.id ? portraitIndex(`${kind}:${person.id}`, candidates.length) : 0;
+  return `/demo-portraits/${candidates[index]}.jpg`;
 }
 export type PhotoPerson = Student | Guardian | Staff;
 
