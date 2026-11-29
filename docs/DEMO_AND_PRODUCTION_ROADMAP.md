@@ -1,0 +1,36 @@
+# Agreed demonstration and production improvement backlog
+
+The user wants all of these improvements, with varied photos first. This is a
+tracking list, not a claim that unfinished items are implemented or tested.
+
+## Current increment
+- [x] Expand the demo headshot library (4 → 14 distinct fictional Black portraits).
+- [x] Stable assignments across pupils, staff and parents/guardians; preserve uploads.
+- [x] Younger/primary/teenage defaults based on pupil school stage.
+
+## Demonstration readiness
+- [ ] Audit every section end to end: View/Add/Edit/Delete, filters, uploads, downloads.
+- [ ] Complete three-way money-trail demo, parent evidence, splits and cash scenarios.
+- [ ] Review demo/live mode boundaries throughout the app and remove confusing detours.
+- [ ] Prepare a guided pupil → guardian → payment → reconciliation → President report flow.
+- [ ] Check mobile/tablet layouts and empty/loading/error states.
+- [ ] Expand the portrait library further if individual sample identities are required.
+
+## Reconciliation and reporting
+- [ ] PDF/image extraction and OCR.
+- [ ] One-to-many/many-to-one and partial payment matching, including siblings.
+- [ ] Cash collections and deposit batches.
+- [ ] Corrections, reversals, final independent period sign-off.
+- [ ] Read-only live bank connection (provider/consent setup required).
+- [ ] Scheduled President reports sourced from live reconciled data.
+- [ ] Configure email provider/verified sender/cron secret and verify delivery.
+- [ ] Review/apply/test the production reconciliation migration.
+
+## Before real school data
+- [ ] Role, row-level permission and cross-division isolation tests.
+- [ ] Authenticated private photo/document storage and access/consent/retention policy.
+- [ ] Durable audit trails and independently tested financial approvals.
+- [ ] Backups and restore/recovery tests.
+- [ ] Privacy controls for children's photographs, medical and financial information.
+- [ ] Monitoring: upload failures, stale statements, email failures and cron failures.
+- [ ] Real-data migration plan and school-staff acceptance testing.
