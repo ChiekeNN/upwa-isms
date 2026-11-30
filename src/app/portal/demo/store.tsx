@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
+import { applyReportApproval, type ReportAction } from "./report-approval";
 import { applyConsent, type ConsentAction } from "./consent";
 import { applyPickup, type PickupAction } from "./pickup";
 import { academicContext, buildDemoData } from "./seed";
@@ -39,6 +40,7 @@ const ID_PREFIX: Record<CollectionKey, string> = {
   reconciliationReviews: "recon",
   financeCorrections: "correction",
   bankSettlements: "settlement",
+  reportSubmissions: "report-submission",
   consentSlips: "slip",
   consentResponses: "consent-response",
   consentReminders: "consent-reminder",
@@ -77,6 +79,7 @@ export type Toast = {
 };
 
 type DemoStore = {
+  commitReport: (action:ReportAction) => {ok:true}|{ok:false;error:string};
   commitConsent: (action:ConsentAction) => {ok:true}|{ok:false;error:string};
   commitPickup: (action:PickupAction) => {ok:true;blocked?:boolean;message?:string}|{ok:false;error:string};
   commitFinance: (action: DemoFinanceAction) => {ok: true} | {ok: false; error: string};
@@ -216,6 +219,12 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     catch(error){return {ok:false,error:(error as Error).message};}
   },[]);
 
+  const commitReport = useCallback<DemoStore['commitReport']>((action)=>{
+    if(!dataRef.current)return {ok:false,error:'The demonstration is not ready.'};
+    try{setData(applyReportApproval(dataRef.current,action));return {ok:true};}
+    catch(error){return {ok:false,error:(error as Error).message};}
+  },[]);
+
   const updateSettings = useCallback<DemoStore["updateSettings"]>((patch) => {
     setData((current) => (current ? { ...current, settings: { ...current.settings, ...patch } } : current));
   }, []);
@@ -232,8 +241,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   }, [notify]);
 
   const value = useMemo<DemoStore>(
-    () => ({ data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast, commitFinance, commitPickup, commitConsent }),
-    [data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast, commitFinance, commitPickup, commitConsent],
+    () => ({ data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast, commitFinance, commitPickup, commitConsent, commitReport }),
+    [data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast, commitFinance, commitPickup, commitConsent, commitReport],
   );
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;

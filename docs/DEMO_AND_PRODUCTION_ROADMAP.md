@@ -103,3 +103,12 @@ See [PICKUP_AND_GATE.md](PICKUP_AND_GATE.md). Next family-service increment: con
 - [ ] Authenticated guardian rights, legally reviewed consent/e-signatures, retention policy, real reminder delivery and live database/security integration.
 
 Walkthrough and limits: [CONSENT_AND_ACKNOWLEDGEMENTS.md](CONSENT_AND_ACKNOWLEDGEMENTS.md).
+
+### Report-card approval demonstration
+- [x] Saved teacher submissions, curriculum-completeness checks and developmental Early Years assessments.
+- [x] Academic approval/return notes, immutable correction versions and source-change guards.
+- [x] Separate approved-version publication, family approval/version metadata and preserved historical publications.
+- [x] Remove direct publication bypass and fake working-preview signatures; retain clearly labelled legacy samples.
+- [ ] Authenticated teacher/reviewer class/division scopes, grade locks, certified signatures/PINs, live schema/security and delivery.
+
+Walkthrough: [REPORT_CARD_APPROVAL.md](REPORT_CARD_APPROVAL.md).

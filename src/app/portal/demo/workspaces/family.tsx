@@ -808,8 +808,9 @@ function FamilyHousehold({
                         {r.session} · {termLabel(r.term)} · {r.className}
                       </p>
                       <p className="mt-1 text-xs text-slate-500">
-                        Published {formatDate(r.publishedAt.slice(0, 10))}
+                        Published {formatDate(r.publishedAt.slice(0, 10))} · {r.workflowId?`Reviewed version ${r.version}`:'Earlier demonstration sample — approval history not recorded'}
                       </p>
+                      {r.approvedBy&&<p className="mt-1 text-xs text-slate-500">Approved by {r.approvedBy}{r.approvedAt?` · ${formatDate(r.approvedAt.slice(0,10))}`:''}</p>}
                       <Button
                         size="sm"
                         variant="outline"
@@ -1108,6 +1109,7 @@ function FamilyHousehold({
             <p className="text-sm text-slate-500">
               {opened.session} · {termLabel(opened.term)} · {opened.className}
             </p>
+            <p className="mt-2 text-xs text-slate-500">{opened.workflowId?`Reviewed version ${opened.version} · Approved by ${opened.approvedBy} · Published ${opened.publishedAt}`:'Earlier demonstration sample; approval history was not recorded.'}</p>
             {opened.kind === "DEVELOPMENTAL" ? (
               <p className="mt-3">Developmental assessment: {opened.comment}</p>
             ) : (
@@ -1148,6 +1150,7 @@ function FamilyHousehold({
                     ),
                     opened.comment,
                     `Published: ${opened.publishedAt}`,
+                    opened.workflowId?`Reviewed version ${opened.version} / approved by ${opened.approvedBy} / ${opened.approvedAt}`:'Earlier demonstration sample; approval history not recorded.',
                   ],
                   `report-${opened.studentId}.pdf`,
                 )

@@ -458,6 +458,7 @@ export type FamilyRequest = {
   replies: { by: 'FAMILY' | 'SCHOOL'; body: string; at: string }[];
 };
 export type FamilyReport = {
+  workflowId?:string;version?:number;approvedBy?:string;approvedAt?:string;
   id: string; studentId: string; studentName: string; className: string;
   session: string; term: TermCode; publishedAt: string; publishedBy: string;
   kind: 'NUMERIC' | 'DEVELOPMENTAL'; rows: {subject:string;score:number;grade:string}[]; comment: string;
@@ -517,7 +518,16 @@ export type ConsentReminder = {
  id:string;slipId:string;at:string;day:string;staffName:string;
  studentIds:string[];note:string;
 };
+export type ReportSubmission = {
+ id:string;studentId:string;session:string;term:TermCode;version:number;
+ status:'SUBMITTED'|'CHANGES_REQUESTED'|'APPROVED'|'PUBLISHED';
+ snapshot:FamilyReport;sourceSnapshot:string;submittedAt:string;submittedBy:string;submittedByStaffId:string;
+ reviewedAt?:string;reviewedBy?:string;reviewedByStaffId?:string;reviewNote?:string;
+ publishedAt?:string;publicationId?:string;
+ history:{at:string;by:string;action:string;note:string}[];
+};
 export type DemoData = {
+ reportSubmissions: ReportSubmission[];
  consentSlips: ConsentSlip[];
  consentResponses: ConsentResponse[];
  consentReminders: ConsentReminder[];

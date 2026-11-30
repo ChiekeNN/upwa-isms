@@ -13,7 +13,8 @@ import {
   UserCheck,
 } from "lucide-react";
 import { useDemo } from "../store";
-import { isEarlyYears, makeFamilyReport } from "../family";
+import { isEarlyYears } from "../family";
+import { ReportApprovalPanel } from "./report-approval";
 import {
   Avatar,
   Badge,
@@ -561,7 +562,7 @@ function teacherRemark(position: number, size: number, average: number) {
 }
 
 export function ResultsWorkspace() {
-  const { data, notify, replaceAll } = useDemo();
+  const { data, notify } = useDemo();
   const [studentId, setStudentId] = useState("");
   const [className, setClassName] = useState("");
 
@@ -573,7 +574,7 @@ export function ResultsWorkspace() {
   const classRoster = students
     .filter((student) => student.className === activeClass && student.status === "ACTIVE")
     .sort((a, b) => a.lastName.localeCompare(b.lastName));
-  const activeStudent = students.find((student) => student.id === studentId) ?? classRoster[0];
+  const activeStudent = classRoster.find((student) => student.id === studentId) ?? classRoster[0];
 
   if (!activeStudent) {
     return (
@@ -583,13 +584,13 @@ export function ResultsWorkspace() {
     );
   }
 
-  const studentScores = scores.filter((score) => score.studentId === activeStudent.id && score.term === settings.currentTerm);
+  const studentScores = scores.filter((score) => score.studentId === activeStudent.id && score.term === settings.currentTerm && score.session === settings.session);
   const aggregate = studentScores.reduce((sum, score) => sum + scoreTotal(score), 0);
   const average = studentScores.length ? Math.round((aggregate / studentScores.length) * 10) / 10 : 0;
 
   const peerAggregates = classRoster.map((peer) => ({
     studentId: peer.id,
-    aggregate: scores.filter((score) => score.studentId === peer.id && score.term === settings.currentTerm).reduce((sum, score) => sum + scoreTotal(score), 0),
+    aggregate: scores.filter((score) => score.studentId === peer.id && score.term === settings.currentTerm && score.session === settings.session).reduce((sum, score) => sum + scoreTotal(score), 0),
   }));
   const positions = classPositions(peerAggregates);
   const position = positions.get(activeStudent.id) ?? 1;
@@ -601,21 +602,12 @@ export function ResultsWorkspace() {
       <Card className="print:hidden">
         <CardHeader
           title="Term report cards"
-          subtitle="Select a pupil to preview the report their parent sees on the family portal. Reports are generated from saved broadsheets and cannot be edited here."
+          subtitle="Select a pupil, submit a saved report for academic approval, then publish the approved snapshot. The live gradebook preview below is not a family publication."
           icon={<FileText size={18} />}
           action={
-            <div className="flex flex-wrap gap-2"><Button size="sm" disabled={!isEarlyYears(activeStudent) && studentScores.length === 0} onClick={() => {
-              const report = makeFamilyReport(data, activeStudent);
-              if (isEarlyYears(activeStudent)) {
-                const assessment = window.prompt('Enter the published developmental assessment and teacher comment (no numeric ranking):');
-                if (!assessment?.trim()) return;
-                report.comment = assessment.trim().slice(0, 2000);
-              }
-              replaceAll('familyReports', [...data.familyReports.filter(r => r.id !== report.id), report]);
-              notify('Report published to family preview', 'success', 'A saved snapshot is now visible under Family Portal → Results & attendance.');
-            }}>Publish to family</Button>
-            <Button variant="outline" size="sm" icon={<Printer size={15} />} onClick={() => { notify("Report sent to print preview", "info", "In the live product this produces a signed, watermarked PDF."); window.print(); }}>
-              Print report
+            <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" icon={<Printer size={15} />} onClick={() => { notify("Report sent to print preview", "info", "This prints the working gradebook preview, not an approved family publication."); window.print(); }}>
+              Print working preview
             </Button></div>
           }
         />
@@ -641,8 +633,10 @@ export function ResultsWorkspace() {
         </div>
       </Card>
 
+      <ReportApprovalPanel key={`${activeStudent.id}-${settings.session}-${settings.currentTerm}`} studentId={activeStudent.id} />
+      <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">Working gradebook preview — not an approved family report. Use the reviewed snapshot above or the saved Family Portal publication for the issued report.</p>
       {/* Report card */}
-      <div className="overflow-hidden rounded-2xl border-2 border-upwa-navy/15 bg-white shadow-panel-lg">
+      {!isEarlyYears(activeStudent) ? <div className="overflow-hidden rounded-2xl border-2 border-upwa-navy/15 bg-white shadow-panel-lg">
         <div className="surface-navy flex flex-wrap items-center gap-5 px-6 py-6 text-white sm:px-8">
           <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5">
             <img src="/upwa-logo.png" alt="UPWA crest" className="h-full w-full object-contain" />
@@ -653,7 +647,7 @@ export function ResultsWorkspace() {
             <p className="mt-1 text-xs text-slate-300">University of Port Harcourt, Choba, Rivers State, Nigeria</p>
           </div>
           <div className="text-right">
-            <p className="font-display text-base font-bold text-upwa-orange-400">Terminal Report</p>
+            <p className="font-display text-base font-bold text-upwa-orange-400">Working terminal-report preview</p>
             <p className="mt-1 text-xs text-slate-300">{termLabel(settings.currentTerm)} · {settings.session}</p>
           </div>
         </div>
@@ -694,7 +688,7 @@ export function ResultsWorkspace() {
                   const total = scoreTotal(score);
                   const grade = gradeFor(total, settings.grading);
                   const subjectTotals = classRoster
-                    .map((peer) => scores.find((s) => s.studentId === peer.id && s.subjectId === score.subjectId && s.term === settings.currentTerm))
+                    .map((peer) => scores.find((s) => s.studentId === peer.id && s.subjectId === score.subjectId && s.term === settings.currentTerm && s.session === settings.session))
                     .filter(Boolean)
                     .map((s) => scoreTotal(s as Score));
                   const subjectPosition = subjectTotals.length
@@ -738,13 +732,13 @@ export function ResultsWorkspace() {
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Class teacher&apos;s remark</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Suggested teacher comment (working draft)</p>
             <p className="mt-2 text-sm leading-6 text-slate-700">{teacherRemark(position, classRoster.length, average)}</p>
-            <p className="mt-3 text-xs font-semibold text-upwa-navy">Mrs. Uchenna Aluu</p>
-            <p className="text-[11px] text-slate-500">Class Teacher · signed electronically</p>
+
+            <p className="text-[11px] text-slate-500">Not signed — teacher submission required</p>
           </div>
           <div className="rounded-xl border border-slate-200 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Head Teacher&apos;s remark</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Suggested academic comment (working draft)</p>
             <p className="mt-2 text-sm leading-6 text-slate-700">
               {average >= 65
                 ? "A commendable result. This pupil is a credit to the school."
@@ -752,8 +746,8 @@ export function ResultsWorkspace() {
                   ? "An acceptable result. Greater effort is needed next term."
                   : "This result requires serious attention. Parents should meet the Head Teacher."}
             </p>
-            <p className="mt-3 text-xs font-semibold text-upwa-navy">Mrs. Ndidi Okeke</p>
-            <p className="text-[11px] text-slate-500">Head Teacher · signed electronically</p>
+
+            <p className="text-[11px] text-slate-500">Not approved — academic review required</p>
           </div>
         </div>
 
@@ -768,10 +762,10 @@ export function ResultsWorkspace() {
           </div>
           <p className="mt-4 flex items-center gap-2 text-[11px] text-slate-500">
             <StatusBadge status="DRAFT" label="Demonstration report" />
-            Generated from demonstration data. A live report carries a verification PIN that third parties can check against the school record.
+            Working demonstration preview. Approval/publication status is shown in the workflow above; no verification PIN or signature is issued.
           </p>
         </div>
-      </div>
+      </div> : <Card><p className="text-sm text-slate-600">Early Years reports use the developmental assessment submitted in the approval workflow above. Numeric rankings and suggested academic grades are not issued here.</p></Card>}
     </div>
   );
 }

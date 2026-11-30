@@ -14,7 +14,8 @@
     "test:corrections": "node tests/finance-corrections.cjs",
     "test:settlements": "node tests/bank-settlements.cjs",
     "test:pickup": "node tests/pickup.cjs && node tests/pickup-ui.cjs",
-    "test:consent": "node tests/consent.cjs && node tests/consent-ui.cjs"
+    "test:consent": "node tests/consent.cjs && node tests/consent-ui.cjs",
+    "test:report-approval": "node tests/report-approval.cjs && node tests/report-approval-ui.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
