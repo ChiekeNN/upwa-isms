@@ -1,3 +1,4 @@
+import { applySettlement, settlementPaymentReserved, settlementReserved, type SettlementAction } from "./bank-settlements";
 import { applyCorrection, type CorrectionAction } from "./finance-corrections";
 import { recordReconciliationReview } from "./reconciliation-review";
 import type { BankCredit, DemoData, DemoPaymentBatch, Payment } from "./types";
@@ -27,6 +28,7 @@ export function cashAvailable(data: DemoData) {
       p.status === "CONFIRMED" &&
       p.method === "CASH_BURSARY" &&
       !(data.financeCorrections ?? []).some(r => r.status === 'PENDING_REVIEW' && r.paymentIds.includes(p.id)) &&
+      !settlementPaymentReserved(data, p.id) &&
       !paymentLinked(data, p.id) &&
       !(data.paymentBatches ?? []).some(
         (b) => b.status !== "REJECTED" && b.paymentIds.includes(p.id),
@@ -44,6 +46,7 @@ export function cashAvailable(data: DemoData) {
 }
 export function paymentLocked(data: DemoData, payment: Payment) {
   return (
+    settlementPaymentReserved(data, payment.id) ||
     payment.status === 'REVERSED' ||
     (data.financeCorrections ?? []).some(r => r.paymentIds.includes(payment.id)) ||
     Boolean(payment.batchId) ||
@@ -56,6 +59,7 @@ export function paymentLocked(data: DemoData, payment: Payment) {
 export function batchCandidates(data: DemoData, batch: DemoPaymentBatch) {
   return data.bankCredits.filter(
     (c) =>
+      !settlementReserved(data, c.id) &&
       c.amount > 0 &&
       c.status === "UNMATCHED" &&
       !c.matchedBatchId &&
@@ -103,6 +107,7 @@ type Source = {
   evidenceDataUrl: string;
 };
 export type DemoFinanceAction =
+  | SettlementAction
   | CorrectionAction
   | ({type: "RECORD_PERIOD_REVIEW"} & Parameters<typeof recordReconciliationReview>[1])
   | ({
@@ -127,6 +132,7 @@ export function applyDemoFinance(
   action: DemoFinanceAction,
   now = new Date().toISOString(),
 ): DemoData {
+  if (action.type === "PROPOSE_SETTLEMENT" || action.type === "REVIEW_SETTLEMENT" || action.type === "RELEASE_PARTIAL_SETTLEMENT") return applySettlement(data, action, now);
   if (action.type === "REQUEST_CORRECTION" || action.type === "REVIEW_CORRECTION") return applyCorrection(data, action, now);
   if (action.type === "RECORD_PERIOD_REVIEW") return recordReconciliationReview(data, action, now);
   const batches = data.paymentBatches ?? [];
@@ -138,6 +144,7 @@ export function applyDemoFinance(
     if (!["CONFIRM", "REJECT"].includes(action.decision))
       throw new Error("Choose confirm or reject.");
     const batch = batches.find((b) => b.id === action.id);
+    if ((data.bankSettlements ?? []).some(s=>s.targetKey===`batch:${action.id}` && (s.status==='PENDING_REVIEW'||s.status==='APPROVED'))) throw new Error('This batch has split/charge settlement records. Review them in the partial matching workflow; ordinary approval/rejection is blocked.');
     if (!batch || batch.status !== "PENDING_REVIEW")
       throw new Error("This batch is missing or has already been reviewed.");
     if (

@@ -75,3 +75,12 @@ Walkthrough and limitations: [PAYMENT_BATCHES.md](PAYMENT_BATCHES.md).
 - [ ] Refund disbursement, authenticated review and production audit/ledger controls.
 
 See [FINANCE_CORRECTIONS.md](FINANCE_CORRECTIONS.md) for the exact scope and limitations.
+
+### Bank charges / partial matching demonstration
+- [x] Multiple whole bank credits allocated to one pending family/cash batch or unmatched confirmed standalone receipt.
+- [x] Reviewed charge adjustments separate from net bank credits and fee income; explicit unresolved balances.
+- [x] All-or-nothing sibling confirmation, unchanged cash receipts, reserved credits, stale-review guards, partial-release history and completed-group reversal integration.
+- [x] Family progress, period-review validation/reporting, evidence and review downloads.
+- [ ] Live double-entry charge expense posting, one credit split across unrelated targets, refunds and authenticated bank evidence.
+
+See [BANK_SETTLEMENTS.md](BANK_SETTLEMENTS.md) for the walkthrough and demonstration limits.

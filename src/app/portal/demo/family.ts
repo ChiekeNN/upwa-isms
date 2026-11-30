@@ -76,10 +76,10 @@ export function makeFamilyReport(
 }
 /** Sample publications are snapshots, not live gradebook access. Old demo data upgrades once. */
 export function initialiseFamilyData(
-  data: Omit<DemoData, "familyReports" | "familyRequests" | "paymentBatches" | "reconciliationReviews" | "financeCorrections"> &
-    Partial<Pick<DemoData, "familyReports" | "familyRequests" | "paymentBatches" | "reconciliationReviews" | "financeCorrections">>,
+  data: Omit<DemoData, "familyReports" | "familyRequests" | "paymentBatches" | "reconciliationReviews" | "financeCorrections" | "bankSettlements"> &
+    Partial<Pick<DemoData, "familyReports" | "familyRequests" | "paymentBatches" | "reconciliationReviews" | "financeCorrections" | "bankSettlements">>,
 ): DemoData {
-  if (data.familyRequests && data.familyReports && data.paymentBatches && data.reconciliationReviews && data.financeCorrections) return data as DemoData;
+  if (data.familyRequests && data.familyReports && data.paymentBatches && data.reconciliationReviews && data.financeCorrections && data.bankSettlements) return data as DemoData;
   const seen = new Set<string>();
   const sample = data.students.filter((s) => {
     if (seen.has(s.guardianId) || isEarlyYears(s)) return false;
@@ -88,6 +88,7 @@ export function initialiseFamilyData(
   });
   return {
     ...data,
+    bankSettlements: data.bankSettlements ?? [],
     financeCorrections: data.financeCorrections ?? [],
     reconciliationReviews: data.reconciliationReviews ?? [],
     paymentBatches: data.paymentBatches ?? [],
@@ -95,7 +96,7 @@ export function initialiseFamilyData(
     familyReports:
       data.familyReports ??
       sample.map((s) =>
-        makeFamilyReport({ ...data, familyRequests: [], familyReports: [], paymentBatches: [], reconciliationReviews: [], financeCorrections: [] }, s),
+        makeFamilyReport({ ...data, familyRequests: [], familyReports: [], paymentBatches: [], reconciliationReviews: [], financeCorrections: [], bankSettlements: [] }, s),
       ),
   };
 }

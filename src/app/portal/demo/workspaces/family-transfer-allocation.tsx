@@ -2,6 +2,7 @@
 import { FormEvent, useState } from "react";
 import { useDemo } from "../store";
 import { familyInvoices, invoiceOutstanding } from "../family";
+import { settlementProgress } from "../bank-settlements";
 import { cents } from "../payment-batches";
 import { readFamilyEvidence } from "../family-downloads";
 import { fullName, naira, uid } from "../format";
@@ -124,6 +125,10 @@ export function FamilyTransferAllocation({
             <p className="mt-1 text-xs text-slate-500">
               {b.paymentIds.length} invoice allocation(s) · {b.evidenceName}
             </p>
+            {(data.bankSettlements??[]).some(s=>s.targetKey===`batch:${b.id}`&&s.status==='APPROVED') && (()=>{
+              const progress=settlementProgress(data,`batch:${b.id}`);
+              return <p className="mt-2 text-xs font-semibold text-upwa-navy">School-reviewed bank credits {naira(progress.bank)} · Charge adjustments {naira(progress.charges)} · Still unresolved {naira(progress.remaining)}{!progress.complete?' — invoice allocations remain pending.':''}</p>;
+            })()}
             {b.paymentIds.map((id) => {
               const p = data.payments.find((p) => p.id === id),
                 i = invoices.find((i) => i.id === p?.invoiceId);

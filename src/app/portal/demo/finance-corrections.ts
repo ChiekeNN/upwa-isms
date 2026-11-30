@@ -1,3 +1,4 @@
+import { settlementProgress } from "./bank-settlements";
 import type { DemoData, FinanceCorrection } from "./types";
 import { linkedPaymentIds } from "./payment-batches";
 import { reconciliationSummary } from "./reconciliation-review";
@@ -92,6 +93,10 @@ export function applyCorrection(
       throw new Error(
         "Bank-match-only correction currently supports a standalone receipt. For a grouped payment, use the whole-group reversal workflow.",
       );
+    const settlements=(data.bankSettlements??[]).filter(s=>s.status==='PENDING_REVIEW'||s.status==='APPROVED');
+    const touches=(key:string)=>{try{return settlementProgress(data,key).paymentIds.some(id=>scope.paymentIds.includes(id));}catch{return true;}};
+    if(settlements.some(s=>touches(s.targetKey) && (s.status==='PENDING_REVIEW'||!settlementProgress(data,s.targetKey).complete)))throw new Error('Resolve the pending or partial settlement before requesting a correction.');
+    if(action.kind==='UNMATCH'&&settlements.some(s=>touches(s.targetKey)))throw new Error('Split/charge settlements require a whole-group reversal; match-only correction is not supported.');
     if (action.kind === "UNMATCH" && !scope.creditIds.length)
       throw new Error("There is no bank match to remove.");
     if (
@@ -159,6 +164,7 @@ export function applyCorrection(
         ? { ...p, status: "REVERSED" as const }
         : p,
     ),
+    bankSettlements: (data.bankSettlements??[]).map(s=>s.status==='APPROVED'&&s.creditIds.some(id=>creditIds.has(id))?{...s,status:'REVERSED' as const}:s),
     bankCredits: data.bankCredits.map((c) =>
       creditIds.has(c.id)
         ? {
@@ -167,6 +173,7 @@ export function applyCorrection(
             matchedPaymentId: null,
             matchedPaymentIds: [],
             matchedBatchId: undefined,
+            settlementKey: undefined,
             matchedReceiptNumber: null,
             studentId: null,
             note: `${c.note ?? ""}\nMatch removed by correction ${request.id}. ${action.note.trim()}`,

@@ -1,3 +1,4 @@
+import { validCompletedSettlement } from "./bank-settlements";
 import { formatDate, naira } from "./format";
 import { linkedPaymentIds } from "./payment-batches";
 import { addDays, iso } from "./president-brief";
@@ -174,9 +175,9 @@ export function runIntegrityChecks(data: DemoData, now = new Date()): IntegrityS
       control: "bank-reconciliation",
       severity: "CRITICAL",
       group: "Money in",
-      title: `${unmatchedBank.length} bank credit${unmatchedBank.length === 1 ? "" : "s"} with no receipt behind ${unmatchedBank.length === 1 ? "it" : "them"}`,
-      plainWords: `The bank shows ${money(unmatchedTotal)} arriving that the bursary has not recorded as income. The largest is ${money(worst.amount)} from ${worst.payerName} on ${formatDate(worst.date, now)}.`,
-      whatItMeans: "Money reached the school and no receipt exists for it. Until somebody explains it, only the bank knows it came in.",
+      title: `${unmatchedBank.length} bank credit${unmatchedBank.length === 1 ? "" : "s"} awaiting complete receipt reconciliation`,
+      plainWords: `The bank shows ${money(unmatchedTotal)} in unmatched or partially matched credits. This is the value of credits still under review, not necessarily missing fee income. The largest is ${money(worst.amount)} from ${worst.payerName} on ${formatDate(worst.date, now)}.`,
+      whatItMeans: "These credits do not yet have a complete reviewed receipt match. Some may belong to an approved partial settlement awaiting further credits; others may still need income investigation. Check the settlement breakdown before concluding that a receipt is missing.",
       amount: unmatchedTotal,
       who: owner,
       when: formatDate(worst.date, now),
@@ -198,7 +199,7 @@ export function runIntegrityChecks(data: DemoData, now = new Date()): IntegrityS
       group: "Money in",
       title: "Every bank credit ties to a receipt",
       plainWords: `All ${data.bankCredits.length} credits in the bank feed match a receipt in the ledger. Nothing arrived unexplained.`,
-      whatItMeans: "Income recorded and income banked agree — the first thing any auditor checks.",
+      whatItMeans: "Every bank credit has a reviewed receipt match. Net credits may differ from gross fee receipts by explicitly reviewed charge adjustments; check the charge and settlement breakdown alongside the ledger.",
       amount: null,
       who: owner,
       when: formatDate(today, now),
@@ -404,7 +405,7 @@ export function runIntegrityChecks(data: DemoData, now = new Date()): IntegrityS
   // proved without asking the bursary whether she banked it.
   const deposits = new Map<string, number>();
   const cashReceipts = confirmed.filter(payment => payment.method === 'CASH_BURSARY');
-  const linkedCash = cashReceipts.map(payment => ({payment, credit: data.bankCredits.find(credit => credit.status === 'MATCHED' && linkedPaymentIds(credit).includes(payment.id))}));
+  const linkedCash = cashReceipts.map(payment => ({payment, credit: data.bankCredits.filter(credit => credit.status === 'MATCHED' && (!credit.settlementKey || validCompletedSettlement(data, credit.settlementKey)) && linkedPaymentIds(credit).includes(payment.id)).sort((a,b)=>b.date.localeCompare(a.date))[0]}));
   linkedCash.filter(row => row.credit).forEach(({payment}) => deposits.set(payment.paidAt, (deposits.get(payment.paidAt) ?? 0) + payment.amount));
   const lateCash = linkedCash.filter(row => row.credit && row.credit.date > row.payment.paidAt);
   const cashDays = new Map<string, number>();
@@ -448,9 +449,9 @@ export function runIntegrityChecks(data: DemoData, now = new Date()): IntegrityS
       control: "cash-banking",
       severity: "CLEAN",
       group: "Money in",
-      title: "Every day's cash reached the bank",
+      title: "Cash receipts are reconciled to bank deposits",
       plainWords: `Cash was taken on ${cashDays.size} day${cashDays.size === 1 ? "" : "s"} this term and the bank feed shows a deposit for each one.`,
-      whatItMeans: "The cash in the drawer and the cash in the bank agree, day by day, without anybody having to promise it.",
+      whatItMeans: "Cash receipts are covered by linked deposits and, where applicable, explicitly reviewed bank-charge adjustments. Net bank credits and charges are shown separately in the settlement review; charges are not posted to the expense ledger.",
       amount: null,
       who: owner,
       when: formatDate(today, now),

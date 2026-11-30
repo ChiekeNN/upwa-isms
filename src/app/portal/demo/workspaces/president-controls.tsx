@@ -227,7 +227,8 @@ function ReceiptVerifier({ data }: { data: DemoData }) {
     );
     const confirmation = data.parentConfirmations.find((item) => item.receiptReference.toLowerCase().endsWith(needle));
     if (payment) {
-      const credit = data.bankCredits.find((item) => linkedPaymentIds(item).includes(payment.id));
+      const credits = data.bankCredits.filter((item) => linkedPaymentIds(item).includes(payment.id));
+      const credit = credits[0];
       setResult({
         ok: true,
         lines: [
@@ -236,7 +237,7 @@ function ReceiptVerifier({ data }: { data: DemoData }) {
           { label: "Recorded by", value: payment.recordedBy },
           { label: "Date", value: formatLongDate(payment.paidAt) },
           { label: "Status", value: payment.status.replace("_", " ").toLowerCase() },
-          { label: "Seen in the bank feed", value: credit ? `Yes — ${credit.bank}, ${credit.reference}` : "Not yet" },
+          { label: "Seen in the bank feed", value: credit ? `Yes — ${credits.map(c=>`${c.bank}, ${c.reference} (${naira(c.amount)})`).join('; ')}${credit.settlementKey?' — reviewed split/charge settlement':''}` : "Not yet" },
           { label: "Receipt sent to the parent", value: confirmation ? `Yes, by ${confirmation.channel.toLowerCase()}` : "No record of it" },
         ],
       });
