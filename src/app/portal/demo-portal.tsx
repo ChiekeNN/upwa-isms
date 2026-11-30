@@ -38,8 +38,11 @@ import { AttendanceWorkspace, GradebookWorkspace, ResultsWorkspace } from "./dem
 import { FinanceWorkspace } from "./demo/workspaces/finance";
 import { CalendarWorkspace, CommunicationsWorkspace, SettingsWorkspace, SubjectsWorkspace } from "./demo/workspaces/engagement";
 import { termLabel } from "./demo/format";
+import { FamilyWorkspace } from "./demo/workspaces/family";
+import { FamilyServiceDesk } from "./demo/workspaces/family-service-desk";
 
 type ModuleKey =
+  | "family"
   | "president"
   | "overview"
   | "students"
@@ -67,12 +70,13 @@ const MODULES: { key: ModuleKey; label: string; group: string; icon: typeof User
   { key: "results", label: "Report cards", group: "Academics", icon: FileText, blurb: "Preview the terminal report a parent receives, with positions and remarks." },
   { key: "subjects", label: "Subjects", group: "Academics", icon: BookMarked, blurb: "Curriculum configuration: codes, levels, classes and assigned teachers." },
   { key: "finance", label: "Fees & payments", group: "Bursary", icon: Wallet, blurb: "Invoices, the payment ledger, transfer review and the fee structure." },
+  { key: "family", label: "Family Portal", group: "Family", icon: HeartHandshake, blurb: "Preview as a parent or financial sponsor: children, fees, published reports, attendance, notices and requests." },
   { key: "communications", label: "Communications", group: "Engagement", icon: MessageSquareText, blurb: "Compose, schedule and review SMS and email broadcasts." },
   { key: "calendar", label: "Calendar & events", group: "Engagement", icon: CalendarDays, blurb: "Term dates, examinations, ceremonies and the events parents see." },
   { key: "settings", label: "Settings", group: "Administration", icon: Settings2, blurb: "Session, term dates, grading scheme and demonstration controls." },
 ];
 
-const GROUPS = ["President's Office", "Dashboard", "People", "Academics", "Bursary", "Engagement", "Administration"];
+const GROUPS = ["President's Office", "Dashboard", "People", "Academics", "Bursary", "Family", "Engagement", "Administration"];
 
 const GROUP_ICON: Record<string, typeof Users> = {
   "President's Office": Crown,
@@ -80,6 +84,7 @@ const GROUP_ICON: Record<string, typeof Users> = {
   People: Users,
   Academics: GraduationCap,
   Bursary: Wallet,
+  Family: HeartHandshake,
   Engagement: Inbox,
   Administration: Settings2,
 };
@@ -158,8 +163,10 @@ function WorkspaceShell() {
         return <SubjectsWorkspace />;
       case "finance":
         return <FinanceWorkspace />;
+      case "family":
+        return <FamilyWorkspace />;
       case "communications":
-        return <CommunicationsWorkspace />;
+        return <div className="space-y-5"><CommunicationsWorkspace /><FamilyServiceDesk /></div>;
       case "calendar":
         return <CalendarWorkspace />;
       case "settings":

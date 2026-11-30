@@ -13,6 +13,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { useDemo } from "../store";
+import { isEarlyYears, makeFamilyReport } from "../family";
 import {
   Avatar,
   Badge,
@@ -560,7 +561,7 @@ function teacherRemark(position: number, size: number, average: number) {
 }
 
 export function ResultsWorkspace() {
-  const { data, notify } = useDemo();
+  const { data, notify, replaceAll } = useDemo();
   const [studentId, setStudentId] = useState("");
   const [className, setClassName] = useState("");
 
@@ -603,9 +604,19 @@ export function ResultsWorkspace() {
           subtitle="Select a pupil to preview the report their parent sees on the family portal. Reports are generated from saved broadsheets and cannot be edited here."
           icon={<FileText size={18} />}
           action={
+            <div className="flex flex-wrap gap-2"><Button size="sm" disabled={!isEarlyYears(activeStudent) && studentScores.length === 0} onClick={() => {
+              const report = makeFamilyReport(data, activeStudent);
+              if (isEarlyYears(activeStudent)) {
+                const assessment = window.prompt('Enter the published developmental assessment and teacher comment (no numeric ranking):');
+                if (!assessment?.trim()) return;
+                report.comment = assessment.trim().slice(0, 2000);
+              }
+              replaceAll('familyReports', [...data.familyReports.filter(r => r.id !== report.id), report]);
+              notify('Report published to family preview', 'success', 'A saved snapshot is now visible under Family Portal → Results & attendance.');
+            }}>Publish to family</Button>
             <Button variant="outline" size="sm" icon={<Printer size={15} />} onClick={() => { notify("Report sent to print preview", "info", "In the live product this produces a signed, watermarked PDF."); window.print(); }}>
               Print report
-            </Button>
+            </Button></div>
           }
         />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

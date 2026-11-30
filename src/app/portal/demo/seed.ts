@@ -27,6 +27,7 @@ import {
   type TermCode,
 } from "./types";
 import { buildIntegrityRecords } from "./seed-integrity";
+import { initialiseFamilyData } from "./family";
 import { ensureStaffLeadership } from "./staff-directory";
 
 /**
@@ -797,7 +798,7 @@ export function buildDemoData(today = new Date()): DemoData {
   const expenses = buildExpenses(settings, today);
   const integrity = buildIntegrityRecords({ students, guardians, payments, expenses, staff, settings, today });
 
-  return {
+  return initialiseFamilyData({
     ...integrity,
     students,
     guardians,
@@ -812,5 +813,5 @@ export function buildDemoData(today = new Date()): DemoData {
     messages,
     expenses,
     settings,
-  };
+  });
 }

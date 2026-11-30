@@ -34,3 +34,17 @@ tracking list, not a claim that unfinished items are implemented or tested.
 - [ ] Privacy controls for children's photographs, medical and financial information.
 - [ ] Monitoring: upload failures, stale statements, email failures and cron failures.
 - [ ] Real-data migration plan and school-staff acceptance testing.
+
+## Family Portal — first demonstration release
+- [x] Six-section super-admin family preview with linked-child filtering.
+- [x] Finance-only sponsor presentation.
+- [x] Invoice, statement, verified-in-demo receipt and published-report PDFs.
+- [x] Sample transfer evidence → bursary review → family payment status.
+- [x] Published report snapshots and Early Years developmental narrative publishing.
+- [x] Attendance history, parent-targeted notices and family-wide calendar events.
+- [x] Family requests and school service desk replies/statuses.
+- [ ] Real family login, verified memberships, custody and sponsor permission grants.
+- [ ] Pickup, consent, medical and secure document workflows.
+- [ ] Provider checkout, multi-child allocations and production evidence storage.
+- [ ] Read acknowledgements, targeted events, appointments and report approval history.
+See `docs/FAMILY_PORTAL.md` for scope and the remaining production work.
