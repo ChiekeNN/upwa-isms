@@ -9,7 +9,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:family": "node tests/family-portal.cjs && node tests/family-portal-ui.cjs",
-    "test:payment-batches": "node tests/payment-batches.cjs && node tests/payment-batches-ui.cjs"
+    "test:payment-batches": "node tests/payment-batches.cjs && node tests/payment-batches-ui.cjs",
+    "test:period-review": "node tests/reconciliation-review.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

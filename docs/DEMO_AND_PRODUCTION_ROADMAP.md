@@ -60,3 +60,9 @@ See `docs/FAMILY_PORTAL.md` for scope and the remaining production work.
 - [ ] Charges, partial bank-credit allocation, corrections/reversals/refunds and final period sign-off.
 
 Walkthrough and limitations: [PAYMENT_BATCHES.md](PAYMENT_BATCHES.md).
+
+### Completed-period review demonstration
+- [x] Select completed period, inspect unresolved bank/receipt/allocation exceptions.
+- [x] Simulated independent hold/sign-off decisions with notes, retained source snapshots and downloadable PDF.
+- [x] Detect later financial edits/deletions and require re-review rather than silently preserving approval.
+- [ ] Authenticated live close, database-enforced locks, correction/reversal workflow and tamper-resistant audit.
