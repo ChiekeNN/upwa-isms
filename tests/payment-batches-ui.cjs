@@ -182,6 +182,21 @@ function click(label) {
   assert.ok(data.payments.every((p) => p.status === "CONFIRMED"));
   assert.equal(data.bankCredits[0].matchedPaymentIds.length, 2);
   assert.equal(data.bankCredits.length, 1);
+  // Reproduce the reported household: one invoice reserved by a pending
+  // claim, the other settled. Explain disabled allocations without overpaying.
+  const saved = data;
+  data = {...data, payments: invoices.map((invoice,index)=>({...data.payments[index], invoiceId:invoice.id,studentId:invoice.studentId,amount:invoice.items.reduce((sum,item)=>sum+item.amount,0),status:index?'CONFIRMED':'PENDING_REVIEW'}))};
+  mode='family';act(render);click('Allocate family transfer');
+  assert.ok(text(renderer.toJSON()).includes('No invoice balance is currently available'));
+  assert.ok(text(renderer.toJSON()).includes('already awaiting school review'));
+  assert.ok(text(renderer.toJSON()).includes('this invoice is already settled'));
+  const allocationFields=renderer.root.findAllByType('input').filter(i=>i.props['aria-label']?.startsWith('Allocate to '));
+  assert.ok(allocationFields.length>=2);assert.ok(allocationFields.every(i=>i.props.disabled&&i.props['aria-describedby']));
+  const totalField=renderer.root.findAllByType('input').find(i=>i.props.type==='number'&&!i.props['aria-label']);
+  act(()=>totalField.props.onChange({target:{value:'300000'}}));
+  assert.ok(text(renderer.toJSON()).includes('exceeds the available invoice balance'));
+  assert.equal(button('Submit allocated transfer for review').props.disabled,true);
+  data=saved;mode='school';act(render);
   // Cash preparation and review: changing role is visible; the preparer cannot approve.
   const cash = data.payments.map((p, i) => ({
     ...p,

@@ -23,6 +23,13 @@ export function FamilyTransferAllocation({
   const batches = (data.paymentBatches ?? []).filter(
     (b) => b.kind === "FAMILY_TRANSFER" && b.guardianId === guardianId,
   );
+  const balances = invoices.map(invoice => {
+    const outstanding = invoiceOutstanding(invoice, data.payments);
+    const pending = data.payments.filter(p => p.invoiceId === invoice.id && p.studentId === invoice.studentId && p.status === 'PENDING_REVIEW').reduce((sum,p) => sum + cents(p.amount), 0) / 100;
+    return {invoice, outstanding, pending, available: Math.max(0, cents(outstanding) - cents(pending)) / 100};
+  });
+  const availableTotal = balances.reduce((sum,row) => sum + cents(row.available), 0) / 100;
+  const pendingTotal = balances.reduce((sum,row) => sum + cents(row.pending), 0) / 100;
   const allocated =
     invoices.reduce(
       (sum, i) =>
@@ -156,22 +163,21 @@ export function FamilyTransferAllocation({
               onChange={(e) => setTotal(e.target.value)}
             />
           </label>
+          <div role="status" className="rounded-xl bg-upwa-blue-50 p-3 text-sm text-upwa-navy">
+            <p className="font-semibold">Available to allocate: {naira(availableTotal)}</p>
+            <p className="mt-1">The transfer total does not change invoice balances. Enter each child’s share only against fees still available to pay.</p>
+            {availableTotal === 0 && <p className="mt-2 font-semibold">No invoice balance is currently available for this household. Allocation fields are disabled to prevent duplicate or excess payments.</p>}
+            {pendingTotal > 0 && <p className="mt-2">{naira(pendingTotal)} is already awaiting school review. If this is the same transfer, do not submit it again. For this demonstration, review it in Bursary → Awaiting review (single invoice) or Grouped transfers &amp; cash (family batch). Reject an incorrect claim with a note before submitting corrected allocations.</p>}
+            {availableTotal === 0 && <p className="mt-2">Invoices with no outstanding fees cannot receive another payment. To demonstrate a new sibling payment, choose a household with unpaid invoices or have the bursary raise the appropriate new invoices. Do not delete confirmed receipts to free a balance.</p>}
+            {Number(total) > availableTotal && <p className="mt-2 font-semibold text-amber-900">The entered transfer exceeds the available invoice balance by {naira(Number(total) - availableTotal)}. Excess payments / advance credit are not supported in this demonstration.</p>}
+          </div>
           <fieldset className="space-y-3">
             <legend className="mb-2 text-sm font-bold">
               Allocate to invoices
             </legend>
             {invoices.map((i) => {
-              const pending = data.payments
-                  .filter(
-                    (p) =>
-                      p.invoiceId === i.id && p.status === "PENDING_REVIEW",
-                  )
-                  .reduce((sum, p) => sum + p.amount, 0),
-                available = Math.max(
-                  0,
-                  invoiceOutstanding(i, data.payments) - pending,
-                ),
-                student = data.students.find((s) => s.id === i.studentId);
+              const {pending, available, outstanding} = balances.find(row => row.invoice.id === i.id)!;
+              const student = data.students.find((s) => s.id === i.studentId);
               return (
                 <label
                   key={i.id}
@@ -181,9 +187,11 @@ export function FamilyTransferAllocation({
                     {student ? fullName(student) : "Pupil"} · {i.invoiceNumber}
                   </span>
                   <span className="mt-1 block text-xs text-slate-500">
-                    Available {naira(available)} after {naira(pending)} pending
+                    Outstanding {naira(outstanding)} · Awaiting review {naira(pending)} · Available {naira(available)}
                   </span>
+                  {available === 0 && <p id={`allocation-reason-${i.id}`} className="mt-2 text-xs text-amber-900">{outstanding <= 0 ? 'No outstanding fees — this invoice is already settled.' : 'The remaining balance is reserved by a payment awaiting review. Review that claim before allocating another transfer.'}</p>}
                   <input
+                    aria-describedby={available === 0 ? `allocation-reason-${i.id}` : undefined}
                     aria-label={`Allocate to ${i.invoiceNumber}`}
                     type="number"
                     min="0"
