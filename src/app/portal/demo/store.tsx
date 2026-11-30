@@ -34,6 +34,7 @@ const STORAGE_VERSION = 5;
 
 const ID_PREFIX: Record<CollectionKey, string> = {
   paymentBatches: "pbg",
+  reconciliationReviews: "recon",
   familyRequests: "freq",
   familyReports: "frpt",
   students: "stu",

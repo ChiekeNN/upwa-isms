@@ -603,7 +603,7 @@ export function PresidentWorkspace() {
         <Card className="xl:col-span-2">
           <CardHeader
             title={closeOfWork ? "Today, at the close of work" : "Today so far"}
-            subtitle={`${weekdayOf(brief.latestRegister)}, ${formatLongDate(brief.latestRegister)} · written the way you would say it`}
+            subtitle={`${weekdayOf(brief.latestRegister)}, ${formatLongDate(brief.latestRegister)}`}
             icon={<Sparkles size={18} />}
             action={<Badge tone={closeOfWork ? "green" : "orange"}>{closeOfWork ? "Brief ready" : "Updates at 7:00 PM"}</Badge>}
           />

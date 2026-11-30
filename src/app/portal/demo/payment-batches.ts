@@ -1,3 +1,4 @@
+import { recordReconciliationReview } from "./reconciliation-review";
 import type { BankCredit, DemoData, DemoPaymentBatch, Payment } from "./types";
 import { familyInvoices, invoiceOutstanding } from "./family";
 
@@ -98,6 +99,7 @@ type Source = {
   evidenceDataUrl: string;
 };
 export type DemoFinanceAction =
+  | ({type: "RECORD_PERIOD_REVIEW"} & Parameters<typeof recordReconciliationReview>[1])
   | ({
       type: "SUBMIT_FAMILY_BATCH";
       guardianId: string;
@@ -120,6 +122,7 @@ export function applyDemoFinance(
   action: DemoFinanceAction,
   now = new Date().toISOString(),
 ): DemoData {
+  if (action.type === "RECORD_PERIOD_REVIEW") return recordReconciliationReview(data, action, now);
   const batches = data.paymentBatches ?? [];
   const iso = (value: string) =>
     /^\d{4}-\d{2}-\d{2}$/.test(value) &&

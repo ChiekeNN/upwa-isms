@@ -472,7 +472,13 @@ export type DemoPaymentBatch = {
   history: {at:string;action:string;by:string;note:string}[];
 };
 
+export type ReconciliationReview = {
+  id: string; from: string; to: string; reviewedAt: string;
+  reviewer: 'ACCOUNTANT' | 'PRESIDENT'; decision: 'SIGNED_OFF' | 'HELD'; note: string;
+  snapshot: string; summary: {bankTotal:number;ledgerTotal:number;issues:string[]};
+};
 export type DemoData = {
+  reconciliationReviews: ReconciliationReview[];
   paymentBatches: DemoPaymentBatch[];
   familyRequests: FamilyRequest[];
   familyReports: FamilyReport[];

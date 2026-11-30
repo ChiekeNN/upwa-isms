@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useState } from "react";
+import { ReconciliationPeriodReview } from "./reconciliation-review";
 import { useDemo } from "../store";
 import { batchCandidates, cashAvailable } from "../payment-batches";
 import { readFamilyEvidence, downloadFamilyPdf } from "../family-downloads";
@@ -128,6 +129,7 @@ export function PaymentBatchesWorkspace() {
   }
   return (
     <div className="space-y-4">
+      <ReconciliationPeriodReview />
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
