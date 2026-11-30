@@ -76,10 +76,10 @@ export function makeFamilyReport(
 }
 /** Sample publications are snapshots, not live gradebook access. Old demo data upgrades once. */
 export function initialiseFamilyData(
-  data: Omit<DemoData, "familyReports" | "familyRequests" | "paymentBatches" | "reconciliationReviews" | "financeCorrections" | "bankSettlements" | "pickupAuthorisations" | "pickupHandovers" | "consentSlips" | "consentResponses" | "consentReminders"> &
-    Partial<Pick<DemoData, "familyReports" | "familyRequests" | "paymentBatches" | "reconciliationReviews" | "financeCorrections" | "bankSettlements" | "pickupAuthorisations" | "pickupHandovers" | "consentSlips" | "consentResponses" | "consentReminders">>,
+  data: Omit<DemoData, "familyReports" | "familyRequests" | "paymentBatches" | "reconciliationReviews" | "financeCorrections" | "bankSettlements" | "pickupAuthorisations" | "pickupHandovers" | "consentSlips" | "consentResponses" | "consentReminders" | "reportSubmissions"> &
+    Partial<Pick<DemoData, "familyReports" | "familyRequests" | "paymentBatches" | "reconciliationReviews" | "financeCorrections" | "bankSettlements" | "pickupAuthorisations" | "pickupHandovers" | "consentSlips" | "consentResponses" | "consentReminders" | "reportSubmissions">>,
 ): DemoData {
-  if (data.familyRequests && data.familyReports && data.paymentBatches && data.reconciliationReviews && data.financeCorrections && data.bankSettlements && data.pickupAuthorisations && data.pickupHandovers && data.consentSlips && data.consentResponses && data.consentReminders) return data as DemoData;
+  if (data.familyRequests && data.familyReports && data.paymentBatches && data.reconciliationReviews && data.financeCorrections && data.bankSettlements && data.pickupAuthorisations && data.pickupHandovers && data.consentSlips && data.consentResponses && data.consentReminders && data.reportSubmissions) return data as DemoData;
   const seen = new Set<string>();
   const sample = data.students.filter((s) => {
     if (seen.has(s.guardianId) || isEarlyYears(s)) return false;
@@ -88,6 +88,7 @@ export function initialiseFamilyData(
   });
   return {
     ...data,
+    reportSubmissions: data.reportSubmissions ?? [],
     consentSlips: data.consentSlips ?? [],
     consentResponses: data.consentResponses ?? [],
     consentReminders: data.consentReminders ?? [],
@@ -101,7 +102,7 @@ export function initialiseFamilyData(
     familyReports:
       data.familyReports ??
       sample.map((s) =>
-        makeFamilyReport({ ...data, familyRequests: [], familyReports: [], paymentBatches: [], reconciliationReviews: [], financeCorrections: [], bankSettlements: [], pickupAuthorisations: [], pickupHandovers: [], consentSlips: [], consentResponses: [], consentReminders: [] }, s),
+        makeFamilyReport({ ...data, familyRequests: [], familyReports: [], paymentBatches: [], reconciliationReviews: [], financeCorrections: [], bankSettlements: [], pickupAuthorisations: [], pickupHandovers: [], consentSlips: [], consentResponses: [], consentReminders: [], reportSubmissions: [] }, s),
       ),
   };
 }
