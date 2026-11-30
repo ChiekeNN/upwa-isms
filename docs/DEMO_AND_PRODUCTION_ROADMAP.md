@@ -66,3 +66,12 @@ Walkthrough and limitations: [PAYMENT_BATCHES.md](PAYMENT_BATCHES.md).
 - [x] Simulated independent hold/sign-off decisions with notes, retained source snapshots and downloadable PDF.
 - [x] Detect later financial edits/deletions and require re-review rather than silently preserving approval.
 - [ ] Authenticated live close, database-enforced locks, correction/reversal workflow and tamper-resistant audit.
+
+### Reviewed correction/reversal demonstration
+- [x] Standalone receipt bank-unmatch request with independent simulated review.
+- [x] Whole-connected-group fee reversal preserving receipt IDs, original source snapshots, batch evidence/history and bank-credit amounts.
+- [x] Stale-request protection, rejected-request history, report/source downloads, period-review invalidation and reversed family receipt labels.
+- [ ] Replacement allocations/grouped rematching, partial matching and charges.
+- [ ] Refund disbursement, authenticated review and production audit/ledger controls.
+
+See [FINANCE_CORRECTIONS.md](FINANCE_CORRECTIONS.md) for the exact scope and limitations.
