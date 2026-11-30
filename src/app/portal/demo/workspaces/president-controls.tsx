@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { DemoStatementUpload } from "./demo-statement-upload";
+import { PaymentBatchesWorkspace } from "./payment-batches";
+import { linkedPaymentIds } from "../payment-batches";
 import {
   AlertTriangle,
   BadgeCheck,
@@ -225,7 +227,7 @@ function ReceiptVerifier({ data }: { data: DemoData }) {
     );
     const confirmation = data.parentConfirmations.find((item) => item.receiptReference.toLowerCase().endsWith(needle));
     if (payment) {
-      const credit = data.bankCredits.find((item) => item.matchedPaymentId === payment.id);
+      const credit = data.bankCredits.find((item) => linkedPaymentIds(item).includes(payment.id));
       setResult({
         ok: true,
         lines: [
@@ -298,6 +300,7 @@ export function MoneyTrailView({ data, summary, recon, actions }: { data: DemoDa
   return (
     <div className="space-y-5">
       <DemoStatementUpload />
+      <PaymentBatchesWorkspace />
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Demonstration only: all sections are available for your presentation. These are browser-local sample records, not a connected bank feed or verified parent claims. Production records remain separate.</div>
       <Card>
         <CardHeader

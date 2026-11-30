@@ -189,6 +189,8 @@ export type Invoice = {
 };
 
 export type Payment = {
+  /** One allocation of a grouped transfer, not an extra bank transaction. */
+  batchId?: string;
   submittedByGuardianId?: string;
   evidenceName?: string;
   evidenceDataUrl?: string;
@@ -313,6 +315,8 @@ export type Expense = {
 
 /** A line from the bank's own feed: money that actually reached the school. */
 export type BankCredit = {
+  matchedPaymentIds?: string[];
+  matchedBatchId?: string;
   id: string;
   date: string;
   amount: number;
@@ -458,7 +462,18 @@ export type FamilyReport = {
   kind: 'NUMERIC' | 'DEVELOPMENTAL'; rows: {subject:string;score:number;grade:string}[]; comment: string;
 };
 
+export type DemoPaymentBatch = {
+  id: string; kind: 'FAMILY_TRANSFER' | 'CASH_DEPOSIT'; guardianId?: string;
+  paymentIds: string[]; amount: number; reference: string; date: string; bank: string;
+  senderName: string; evidenceName: string; evidenceDataUrl: string;
+  status: 'PENDING_REVIEW' | 'CONFIRMED' | 'REJECTED'; createdAt: string;
+  createdBy: 'FAMILY' | 'BURSAR'; reviewedBy?: string; reviewedAt?: string;
+  reviewNote?: string; matchedBankCreditId?: string;
+  history: {at:string;action:string;by:string;note:string}[];
+};
+
 export type DemoData = {
+  paymentBatches: DemoPaymentBatch[];
   familyRequests: FamilyRequest[];
   familyReports: FamilyReport[];
   students: Student[];

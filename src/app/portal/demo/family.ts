@@ -76,10 +76,10 @@ export function makeFamilyReport(
 }
 /** Sample publications are snapshots, not live gradebook access. Old demo data upgrades once. */
 export function initialiseFamilyData(
-  data: Omit<DemoData, "familyReports" | "familyRequests"> &
-    Partial<Pick<DemoData, "familyReports" | "familyRequests">>,
+  data: Omit<DemoData, "familyReports" | "familyRequests" | "paymentBatches"> &
+    Partial<Pick<DemoData, "familyReports" | "familyRequests" | "paymentBatches">>,
 ): DemoData {
-  if (data.familyRequests && data.familyReports) return data as DemoData;
+  if (data.familyRequests && data.familyReports && data.paymentBatches) return data as DemoData;
   const seen = new Set<string>();
   const sample = data.students.filter((s) => {
     if (seen.has(s.guardianId) || isEarlyYears(s)) return false;
@@ -88,11 +88,12 @@ export function initialiseFamilyData(
   });
   return {
     ...data,
+    paymentBatches: data.paymentBatches ?? [],
     familyRequests: data.familyRequests ?? [],
     familyReports:
       data.familyReports ??
       sample.map((s) =>
-        makeFamilyReport({ ...data, familyRequests: [], familyReports: [] }, s),
+        makeFamilyReport({ ...data, familyRequests: [], familyReports: [], paymentBatches: [] }, s),
       ),
   };
 }

@@ -111,6 +111,7 @@ export function buildIntegrityRecords(input: {
       reference: `DEP/${date.replaceAll("-", "").slice(2)}`,
       bank: "First Bank",
       matchedPaymentId: dayPayments[0].id,
+      matchedPaymentIds: dayPayments.map(payment => payment.id),
       matchedReceiptNumber: dayPayments[0].receiptNumber,
       status: "MATCHED",
       studentId: null,
