@@ -39,10 +39,12 @@ import { FinanceWorkspace } from "./demo/workspaces/finance";
 import { CalendarWorkspace, CommunicationsWorkspace, SettingsWorkspace, SubjectsWorkspace } from "./demo/workspaces/engagement";
 import { termLabel } from "./demo/format";
 import { FamilyWorkspace } from "./demo/workspaces/family";
+import { ConsentSchoolWorkspace } from "./demo/workspaces/consent";
 import { PickupGateWorkspace } from "./demo/workspaces/pickup";
 import { FamilyServiceDesk } from "./demo/workspaces/family-service-desk";
 
 type ModuleKey =
+  | "consent"
   | "pickup"
   | "family"
   | "president"
@@ -74,6 +76,7 @@ const MODULES: { key: ModuleKey; label: string; group: string; icon: typeof User
   { key: "finance", label: "Fees & payments", group: "Bursary", icon: Wallet, blurb: "Invoices, the payment ledger, transfer review and the fee structure." },
   { key: "pickup", label: "Pickup & gate", group: "Administration", icon: ClipboardCheck, blurb: "Review family pickup requests and record simulated gate verification, handovers and blocked attempts." },
   { key: "family", label: "Family Portal", group: "Family", icon: HeartHandshake, blurb: "Preview as a parent or financial sponsor: children, fees, published reports, attendance, notices and requests." },
+  { key: "consent", label: "Consent & acknowledgements", group: "Engagement", icon: ClipboardCheck, blurb: "Publish targeted consent slips or read acknowledgements, review responses and record local reminders." },
   { key: "communications", label: "Communications", group: "Engagement", icon: MessageSquareText, blurb: "Compose, schedule and review SMS and email broadcasts." },
   { key: "calendar", label: "Calendar & events", group: "Engagement", icon: CalendarDays, blurb: "Term dates, examinations, ceremonies and the events parents see." },
   { key: "settings", label: "Settings", group: "Administration", icon: Settings2, blurb: "Session, term dates, grading scheme and demonstration controls." },
@@ -166,6 +169,8 @@ function WorkspaceShell() {
         return <SubjectsWorkspace />;
       case "finance":
         return <FinanceWorkspace />;
+      case "consent":
+        return <ConsentSchoolWorkspace />;
       case "pickup":
         return <PickupGateWorkspace />;
       case "family":

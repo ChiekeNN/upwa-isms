@@ -502,7 +502,25 @@ export type PickupHandover = {
  presentedName:string;collectorName?:string;staffId:string;staffName:string;at:string;day:string;
  outcome:'RELEASED'|'BLOCKED';reason:string;note:string;photoChecked:boolean;identityChecked:boolean;
 };
+export type ConsentSlip = {
+ id:string;kind:'CONSENT'|'ACKNOWLEDGEMENT';title:string;body:string;deadline:string;
+ audience:'ALL'|'CLASS'|'STUDENTS';className?:string;studentIds:string[];
+ status:'DRAFT'|'PUBLISHED'|'CLOSED';createdAt:string;createdBy:string;publishedAt?:string;
+ recipients:{studentId:string;studentName:string;className:string;guardianId:string;guardianName:string}[];
+ history:{at:string;by:string;action:string;note:string}[];
+};
+export type ConsentResponse = {
+ id:string;slipId:string;studentId:string;guardianId:string;
+ choice:'AGREED'|'DECLINED'|'ACKNOWLEDGED'|'WITHDRAWN';signerName:string;note:string;at:string;
+};
+export type ConsentReminder = {
+ id:string;slipId:string;at:string;day:string;staffName:string;
+ studentIds:string[];note:string;
+};
 export type DemoData = {
+ consentSlips: ConsentSlip[];
+ consentResponses: ConsentResponse[];
+ consentReminders: ConsentReminder[];
  pickupAuthorisations: PickupAuthorisation[];
  pickupHandovers: PickupHandover[];
  bankSettlements: BankSettlement[];
