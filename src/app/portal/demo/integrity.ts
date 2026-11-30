@@ -1,4 +1,5 @@
 import { formatDate, naira } from "./format";
+import { linkedPaymentIds } from "./payment-batches";
 import { addDays, iso } from "./president-brief";
 import type { DemoData, ExpenseApproval, PresidentAction } from "./types";
 
@@ -402,12 +403,14 @@ export function runIntegrityChecks(data: DemoData, now = new Date()): IntegrityS
   // Cash must reach the bank. The bank feed carries the deposit, so this can be
   // proved without asking the bursary whether she banked it.
   const deposits = new Map<string, number>();
-  data.bankCredits.filter((credit) => credit.channel === "CASH_DEPOSIT").forEach((credit) => deposits.set(credit.date, (deposits.get(credit.date) ?? 0) + credit.amount));
+  const cashReceipts = confirmed.filter(payment => payment.method === 'CASH_BURSARY');
+  const linkedCash = cashReceipts.map(payment => ({payment, credit: data.bankCredits.find(credit => credit.status === 'MATCHED' && linkedPaymentIds(credit).includes(payment.id))}));
+  linkedCash.filter(row => row.credit).forEach(({payment}) => deposits.set(payment.paidAt, (deposits.get(payment.paidAt) ?? 0) + payment.amount));
+  const lateCash = linkedCash.filter(row => row.credit && row.credit.date > row.payment.paidAt);
   const cashDays = new Map<string, number>();
   confirmed.filter((payment) => payment.method === "CASH_BURSARY").forEach((payment) => cashDays.set(payment.paidAt, (cashDays.get(payment.paidAt) ?? 0) + payment.amount));
   const unbanked = [...cashDays.entries()].filter(([date, taken]) => (deposits.get(date) ?? 0) < taken - 1).sort((a, b) => a[0].localeCompare(b[0]));
   if (unbanked.length) {
-    const total = unbanked.reduce((sum, [, taken]) => sum + taken - (deposits.get("") ?? 0), 0);
     add({
       code: "CASH_UNBANKED",
       control: "cash-banking",
@@ -429,7 +432,16 @@ export function runIntegrityChecks(data: DemoData, now = new Date()): IntegrityS
       targetType: "payment",
       targetId: `cash-${unbanked[0][0]}`,
     });
-    void total;
+  } else if (lateCash.length) {
+    add({
+      code: 'CASH_BANKED_LATE', control: 'cash-banking', severity: 'WATCH', group: 'Money in',
+      title: 'Cash was banked after collection day',
+      plainWords: `${lateCash.length} cash receipt(s) are linked to bank deposits dated after the collection day. They are banked, but the delay needs review.`,
+      whatItMeans: 'A later deposit clears the unbanked receipt, not the timeliness exception. Banking a cash receipt does not create new income.',
+      amount: lateCash.reduce((sum, row) => sum + row.payment.amount, 0), who: owner, when: formatDate(today, now), since: lateCash[0].payment.paidAt,
+      evidence: lateCash.slice(0,6).map(row => ({label: row.payment.receiptNumber, value: `Collected ${row.payment.paidAt}; deposited ${row.credit!.date}`})),
+      action: 'Review the reason for delayed banking and the daily cash handover process.', allows: ['QUERY'], targetType: 'payment', targetId: lateCash[0].payment.id,
+    });
   } else {
     add({
       code: "CASH_BANKED_SAME_DAY",

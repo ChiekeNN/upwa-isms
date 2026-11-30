@@ -7,10 +7,13 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
   type ReactNode,
+  type SetStateAction,
 } from "react";
 import { academicContext, buildDemoData } from "./seed";
 import { initialiseFamilyData } from "./family";
+import { applyDemoFinance, migrateCashLinks, type DemoFinanceAction } from "./payment-batches";
 import { ensureStaffLeadership } from "./staff-directory";
 import { uid } from "./format";
 import type { CollectionKey, DemoData, EntityOf } from "./types";
@@ -30,6 +33,7 @@ const STORAGE_KEY = "upwa-isms:demo-portal";
 const STORAGE_VERSION = 5;
 
 const ID_PREFIX: Record<CollectionKey, string> = {
+  paymentBatches: "pbg",
   familyRequests: "freq",
   familyReports: "frpt",
   students: "stu",
@@ -63,6 +67,7 @@ export type Toast = {
 };
 
 type DemoStore = {
+  commitFinance: (action: DemoFinanceAction) => {ok: true} | {ok: false; error: string};
   data: DemoData | null;
   ready: boolean;
   create: <K extends CollectionKey>(key: K, entity: Omit<EntityOf<K>, "id">) => EntityOf<K>;
@@ -99,13 +104,21 @@ function readStored(): DemoData | null {
 }
 
 export function DemoProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<DemoData | null>(null);
+  const [data, setDataState] = useState<DemoData | null>(null);
+  const dataRef = useRef<DemoData | null>(null);
+  // All mutations share a synchronous latest-state reference, including CSV imports
+  // and multiple actions in one event, before React schedules the next render.
+  const setData = useCallback((action: SetStateAction<DemoData | null>) => {
+    const next = typeof action === 'function' ? action(dataRef.current) : action;
+    dataRef.current = next;
+    setDataState(next);
+  }, []);
   const [ready, setReady] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   // Hydrate after mount only, so server and client markup stay identical.
   useEffect(() => {
-    setData(initialiseFamilyData(readStored() ?? buildDemoData()));
+    setData(migrateCashLinks(initialiseFamilyData(readStored() ?? buildDemoData())));
     setReady(true);
   }, []);
 
@@ -170,6 +183,15 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setData((current) => (current ? ({ ...current, [key]: records } as DemoData) : current));
   }, []);
 
+  const commitFinance = useCallback<DemoStore["commitFinance"]>((action) => {
+    if (!dataRef.current) return {ok: false, error: 'The demonstration is not ready.'};
+    try {
+      const next = applyDemoFinance(dataRef.current, action);
+      setData(next);
+      return {ok: true};
+    } catch (error) { return {ok: false, error: (error as Error).message}; }
+  }, []);
+
   const updateSettings = useCallback<DemoStore["updateSettings"]>((patch) => {
     setData((current) => (current ? { ...current, settings: { ...current.settings, ...patch } } : current));
   }, []);
@@ -186,8 +208,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   }, [notify]);
 
   const value = useMemo<DemoStore>(
-    () => ({ data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast }),
-    [data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast],
+    () => ({ data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast, commitFinance }),
+    [data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast, commitFinance],
   );
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;

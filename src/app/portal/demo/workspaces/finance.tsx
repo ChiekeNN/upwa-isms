@@ -11,6 +11,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { useDemo } from "../store";
+import { PaymentBatchesWorkspace } from "./payment-batches";
+import { paymentLocked } from "../payment-batches";
 import {
   Avatar,
   Badge,
@@ -95,7 +97,7 @@ export function FinanceWorkspace() {
 
   const billed = enriched.reduce((sum, row) => sum + row.total, 0);
   const collected = payments.filter((payment) => payment.status === "CONFIRMED").reduce((sum, payment) => sum + payment.amount, 0);
-  const awaitingReview = payments.filter((payment) => payment.status === "PENDING_REVIEW");
+  const awaitingReview = payments.filter((payment) => payment.status === "PENDING_REVIEW" && !payment.batchId);
   const outstanding = Math.max(0, billed - collected);
   const collectionRate = billed ? Math.round((collected / billed) * 100) : 0;
 
@@ -131,13 +133,16 @@ export function FinanceWorkspace() {
     if (!payingFor) return;
     const next = coerceFrom(paymentSchema, paymentValues);
     const method = String(next.method) as PaymentMethod;
+    const enteredReference = String(next.reference ?? '').trim();
+    if (!Number.isFinite(Number(next.amount)) || Number(next.amount) <= 0) { notify('Check the amount', 'danger', 'A payment must be greater than zero.'); return; }
+    if (enteredReference && (payments.some(p => p.reference.trim().toUpperCase() === enteredReference.toUpperCase()) || (data!.paymentBatches ?? []).some(b => b.reference.trim().toUpperCase() === enteredReference.toUpperCase()))) { notify('Reference already recorded', 'danger', 'Check the existing payment or batch instead of counting the same transfer twice.'); return; }
     create("payments", {
       receiptNumber: `RCP/${settings.session.replace("/", "-")}/${String(payments.length + 421).padStart(4, "0")}`,
       invoiceId: payingFor.id,
       studentId: payingFor.studentId,
       amount: Number(next.amount) || 0,
       method,
-      reference: String(next.reference) || (method === "CASH_BURSARY" ? `CASH-BUR-${payments.length + 100}` : `TRF/${String(Date.now()).slice(-9)}`),
+      reference: enteredReference || (method === "CASH_BURSARY" ? `CASH-BUR-${payments.length + 100}` : `TRF/${String(Date.now()).slice(-9)}`),
       bank: String(next.bank),
       status: next.status as Payment["status"],
       paidAt: String(next.paidAt),
@@ -149,6 +154,7 @@ export function FinanceWorkspace() {
   }
 
   function editPayment(payment: Payment) {
+    if (paymentLocked(data!, payment)) { notify("Payment is locked", "danger", "This receipt belongs to a bank match or batch. Use the batch review workflow; do not edit one allocation in isolation."); return; }
     setPaymentValues({
       amount: payment.amount,
       method: payment.method,
@@ -163,7 +169,9 @@ export function FinanceWorkspace() {
 
   function submitPaymentEdit() {
     if (!editingPayment) return;
+    if (paymentLocked(data!, editingPayment)) { notify("Payment is locked", "danger", "A linked or batched receipt cannot be edited independently."); return; }
     const next = coerceFrom(paymentSchema, paymentValues);
+    if (payments.some(p => p.id !== editingPayment.id && p.reference.trim().toUpperCase() === String(next.reference).trim().toUpperCase())) { notify('Reference already recorded', 'danger', 'A bank transfer reference cannot be counted twice.'); return; }
     update("payments", editingPayment.id, next as unknown as Partial<Payment>);
     notify("Payment updated", "success", `${editingPayment.receiptNumber} — ${naira(Number(next.amount))}`);
     setEditingPayment(null);
@@ -257,9 +265,12 @@ export function FinanceWorkspace() {
           { key: "invoices", label: "Invoices", count: invoices.length },
           { key: "payments", label: "Payments", count: payments.length },
           { key: "review", label: "Awaiting review", count: awaitingReview.length },
+          { key: "batches", label: "Grouped transfers & cash", count: (data.paymentBatches ?? []).filter(b => b.status === 'PENDING_REVIEW').length },
           { key: "structure", label: "Fee structure" },
         ]}
       />
+
+      {tab === "batches" ? <PaymentBatchesWorkspace /> : null}
 
       {tab === "invoices" ? (
         <DataTable
@@ -288,7 +299,7 @@ export function FinanceWorkspace() {
             if (invoice) setViewing(invoice);
           }}
           onEdit={editPayment}
-          onDelete={setPendingPayment}
+          onDelete={(payment) => { if (paymentLocked(data, payment)) { notify("Payment is locked", "danger", "Bank-linked or batched receipts cannot be deleted. Preserve the batch history."); return; } setPendingPayment(payment); }}
           pageSize={8}
         />
       ) : null}
@@ -557,6 +568,7 @@ export function FinanceWorkspace() {
         onCancel={() => setPendingInvoice(null)}
         onConfirm={() => {
           if (pendingInvoice) {
+            if (payments.some(p => p.invoiceId === pendingInvoice.id && paymentLocked(data, p))) { notify("Invoice is locked", "danger", "This invoice has bank-linked or batched receipts. Keep it for the reconciliation trail."); setPendingInvoice(null); return; }
             remove("invoices", pendingInvoice.id);
             notify("Invoice deleted", "danger", pendingInvoice.invoiceNumber);
           }
@@ -571,6 +583,7 @@ export function FinanceWorkspace() {
         onCancel={() => setPendingPayment(null)}
         onConfirm={() => {
           if (pendingPayment) {
+            if (paymentLocked(data, pendingPayment)) { notify("Payment is locked", "danger", "A linked or batched receipt cannot be deleted."); setPendingPayment(null); return; }
             remove("payments", pendingPayment.id);
             notify("Payment deleted", "danger", pendingPayment.receiptNumber);
           }

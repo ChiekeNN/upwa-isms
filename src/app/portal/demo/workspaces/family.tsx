@@ -8,6 +8,7 @@ import {
   Inbox,
 } from "lucide-react";
 import { useDemo } from "../store";
+import { FamilyTransferAllocation } from "./family-transfer-allocation";
 import {
   Avatar,
   Badge,
@@ -634,6 +635,7 @@ function FamilyHousehold({
           )}
           {tab === "fees" && (
             <>
+              <FamilyTransferAllocation guardianId={guardian.id} />
               <Card>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>

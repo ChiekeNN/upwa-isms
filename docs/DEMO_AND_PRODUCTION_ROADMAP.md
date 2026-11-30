@@ -48,3 +48,15 @@ tracking list, not a claim that unfinished items are implemented or tested.
 - [ ] Provider checkout, multi-child allocations and production evidence storage.
 - [ ] Read acknowledgements, targeted events, appointments and report approval history.
 See `docs/FAMILY_PORTAL.md` for scope and the remaining production work.
+
+### Grouped payments demonstration increment
+
+- [x] One family transfer allocated to multiple household invoices, with exact totals and pending allocations.
+- [x] Full-transfer bank-credit review, atomic allocation confirmation/rejection, confirmed-only receipts/balances.
+- [x] Cash-deposit batches reserve existing confirmed cash receipts and link them to one bank credit without creating income again.
+- [x] Simulated independent reviewer, original evidence, decision history and downloadable batch report.
+- [x] Legacy cash aggregate receipt links and late-banking integrity checks.
+- [ ] Production schema/RLS/private evidence, authenticated preparer/reviewer separation and tamper-resistant audit.
+- [ ] Charges, partial bank-credit allocation, corrections/reversals/refunds and final period sign-off.
+
+Walkthrough and limitations: [PAYMENT_BATCHES.md](PAYMENT_BATCHES.md).
