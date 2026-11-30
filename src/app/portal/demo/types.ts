@@ -490,7 +490,21 @@ export type BankSettlement = {
  status:'PENDING_REVIEW'|'APPROVED'|'REJECTED'|'REVERSED';
  releasedAt?:string; releaseNote?:string; releasedBy?:string; sourceSnapshot:string; reviewedAt?:string; reviewedBy?:'ACCOUNTANT'|'PRESIDENT'; reviewNote?:string;
 };
+export type PickupAuthorisation = {
+ id:string;guardianId:string;studentId:string;collectorName:string;relationship:string;phone:string;
+ photoDataUrl:string;photoName:string;validFrom:string;validTo:string;reason:string;
+ status:'PENDING_REVIEW'|'APPROVED'|'REJECTED'|'REVOKED';createdAt:string;
+ reviewedBy?:string;reviewedByStaffId?:string;guardianContactChecked?:boolean;reviewedAt?:string;reviewNote?:string;
+ history:{at:string;by:string;action:string;note:string}[];
+};
+export type PickupHandover = {
+ id:string;studentId:string;studentName:string;authorisationId?:string;
+ presentedName:string;collectorName?:string;staffId:string;staffName:string;at:string;day:string;
+ outcome:'RELEASED'|'BLOCKED';reason:string;note:string;photoChecked:boolean;identityChecked:boolean;
+};
 export type DemoData = {
+ pickupAuthorisations: PickupAuthorisation[];
+ pickupHandovers: PickupHandover[];
  bankSettlements: BankSettlement[];
  financeCorrections: FinanceCorrection[];
   reconciliationReviews: ReconciliationReview[];

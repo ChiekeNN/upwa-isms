@@ -8,6 +8,7 @@ import {
   Inbox,
 } from "lucide-react";
 import { useDemo } from "../store";
+import { FamilyPickupPanel } from "./pickup";
 import { FamilyTransferAllocation } from "./family-transfer-allocation";
 import {
   Avatar,
@@ -54,7 +55,8 @@ type Tab =
   | "fees"
   | "results"
   | "notices"
-  | "requests";
+  | "requests"
+  | "pickup";
 const TABS = [
   { key: "dashboard", label: "Dashboard" },
   { key: "children", label: "My children" },
@@ -62,6 +64,7 @@ const TABS = [
   { key: "results", label: "Results & attendance" },
   { key: "notices", label: "Notices & calendar" },
   { key: "requests", label: "Requests & messages" },
+  { key: "pickup", label: "Pickup permissions" },
 ];
 const categories: FamilyRequest["category"][] = [
   "Fees",
@@ -633,6 +636,7 @@ function FamilyHousehold({
               })}
             </div>
           )}
+          {tab === "pickup" && !sponsor && <FamilyPickupPanel key={`${guardian.id}-${childId}`} guardianId={guardian.id} childId={childId} />}
           {tab === "fees" && (
             <>
               <FamilyTransferAllocation guardianId={guardian.id} />

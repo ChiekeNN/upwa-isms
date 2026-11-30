@@ -84,3 +84,13 @@ See [FINANCE_CORRECTIONS.md](FINANCE_CORRECTIONS.md) for the exact scope and lim
 - [ ] Live double-entry charge expense posting, one credit split across unrelated targets, refunds and authenticated bank evidence.
 
 See [BANK_SETTLEMENTS.md](BANK_SETTLEMENTS.md) for the walkthrough and demonstration limits.
+
+### Family pickup / gate demonstration
+- [x] Scoped parent collector requests with fictional sample/uploaded photos and WAT validity dates.
+- [x] School approval/rejection with existing guardian-contact check and retained review history.
+- [x] Active permission lookup, manual photo/identity checks, staff handover record and one release per pupil/WAT day.
+- [x] Immediate family/school revocation, blocked-attempt history/local alert and downloadable gate register.
+- [x] Sponsor exclusions, household isolation and atomic duplicate-release tests.
+- [ ] Live authenticated guardian/staff rights, custody safeguards, private photos, trusted time, audit retention and real escalation delivery.
+
+See [PICKUP_AND_GATE.md](PICKUP_AND_GATE.md). Next family-service increment: consent slips and acknowledgements.
