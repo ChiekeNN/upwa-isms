@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useState } from "react";
+import { BankSettlementsWorkspace } from "./bank-settlements";
 import { FinanceCorrectionsWorkspace } from "./finance-corrections";
 import { ReconciliationPeriodReview } from "./reconciliation-review";
 import { useDemo } from "../store";
@@ -130,6 +131,7 @@ export function PaymentBatchesWorkspace() {
   }
   return (
     <div className="space-y-4">
+      <BankSettlementsWorkspace />
       <ReconciliationPeriodReview />
       <FinanceCorrectionsWorkspace />
       <Card>
@@ -312,9 +314,9 @@ export function PaymentBatchesWorkspace() {
                     reference and exact total in Money trail. For a
                     presentation, use “Download sample bank credit CSV” and
                     import it in Money trail. A generated sample is not
-                    independent bank evidence. Amount-only matches, partial
-                    deposits, bank charges and reversals require a separate
-                    correction workflow.
+                    independent bank evidence. For split credits or bank charges,
+                    use Bank charges &amp; partial matching above. For reversals,
+                    use Payment corrections &amp; reversals.
                   </p>
                 )}
                 <div className="flex flex-wrap gap-2 sm:col-span-2">

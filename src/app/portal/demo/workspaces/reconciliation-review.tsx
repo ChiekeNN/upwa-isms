@@ -68,6 +68,7 @@ export function ReconciliationPeriodReview() {
           `Source snapshot: ${current ? "Current" : "Changed - re-review required"}`,
           `Bank credits: NGN ${review.summary.bankTotal.toFixed(2)}`,
           `Confirmed fee receipts: NGN ${review.summary.ledgerTotal.toFixed(2)}`,
+          `Reviewed charge adjustments: NGN ${(review.summary.bankCharges??0).toFixed(2)} (latest linked credit date; not expense-ledger postings)`,
           `Note: ${review.note}`,
           ...review.summary.issues.map((i) => "Exception: " + i),
           "Demonstration only. No authenticated approval, ledger lock or independent bank verification.",
@@ -140,6 +141,7 @@ export function ReconciliationPeriodReview() {
               Confirmed fee receipts:{" "}
               <strong>{naira(summary.ledgerTotal)}</strong>
             </p>
+            <p className="mt-1">Reviewed bank-charge adjustments: {naira(summary.bankCharges)} (by latest linked credit date; not posted to expenses)</p>
             <p className="mt-1 font-semibold">
               {summary.issues.length} unresolved exception(s)
             </p>

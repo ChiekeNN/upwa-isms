@@ -124,7 +124,7 @@ function click(label) {
   });
   await act(async () => {
     await renderer.root
-      .findByType("form")
+      .findAllByType("form").at(-1)
       .props.onSubmit({
         preventDefault() {},
         currentTarget: {
@@ -215,7 +215,7 @@ function click(label) {
     act(() => checkbox.props.onChange({ target: { checked: true } }));
   await act(async () => {
     await renderer.root
-      .findByType("form")
+      .findAllByType("form").at(-1)
       .props.onSubmit({
         preventDefault() {},
         currentTarget: {

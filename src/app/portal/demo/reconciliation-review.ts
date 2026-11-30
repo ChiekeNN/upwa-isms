@@ -1,3 +1,4 @@
+import { validCompletedSettlement } from "./bank-settlements";
 import type { DemoData, ReconciliationReview } from "./types";
 import { cents, linkedPaymentIds } from "./payment-batches";
 const validDate = (s: string) =>
@@ -16,6 +17,7 @@ export function reconciliationSummary(
   const credits = data.bankCredits.filter((c) => inPeriod(c.date));
   const batches = (data.paymentBatches ?? []).filter((b) => inPeriod(b.date));
   const issues: string[] = [];
+  (data.bankSettlements ?? []).filter(s=>s.status==='PENDING_REVIEW').forEach(s=>issues.push(`Pending split/charge proposal: ${s.id}`));
   (data.financeCorrections ?? []).filter(r=>r.status === "PENDING_REVIEW").forEach(r=>issues.push(`Pending correction: ${r.id}`));
   payments
     .filter((p) => p.status === "PENDING_REVIEW")
@@ -45,6 +47,12 @@ export function reconciliationSummary(
     const links = data.bankCredits.filter((c) =>
       linkedPaymentIds(c).includes(p.id),
     );
+    const settlementKey=links[0]?.settlementKey;
+    if(settlementKey){
+      if(!validCompletedSettlement(data,settlementKey))issues.push(`Incomplete or inconsistent split settlement: ${p.receiptNumber}`);
+      if(links.some(c=>c.date>to))issues.push(`Receipt banked after this period: ${p.receiptNumber}`);
+      return;
+    }
     if (links.length !== 1 || links[0].status !== "MATCHED")
       issues.push(`Receipt needs one confirmed bank link: ${p.receiptNumber}`);
     else if (links[0].date > to)
@@ -59,6 +67,7 @@ export function reconciliationSummary(
   relevantCredits
     .filter((c) => c.status === "MATCHED")
     .forEach((c) => {
+      if(c.settlementKey){if(!validCompletedSettlement(data,c.settlementKey))issues.push(`Bank-credit split/charge discrepancy: ${c.reference}`);return;}
       const ids = linkedPaymentIds(c),
         rows = ids.map((id) => data.payments.find((p) => p.id === id));
       if (
@@ -121,9 +130,11 @@ export function reconciliationSummary(
     credits: clean(data.bankCredits),
     batches: clean(data.paymentBatches ?? []),
     invoices: clean(data.invoices),
+    settlements: clean((data.bankSettlements ?? []).map(({sourceSnapshot,evidenceDataUrl,...rest})=>rest)),
     corrections: clean((data.financeCorrections ?? []).map(({sourceSnapshot,...rest})=>rest)),
   });
-  return { bankTotal, ledgerTotal, issues: [...new Set(issues)], snapshot };
+  const bankCharges=(data.bankSettlements??[]).filter(s=>s.status==='APPROVED' && inPeriod(s.creditIds.map(id=>data.bankCredits.find(c=>c.id===id)?.date??'').sort().at(-1)??'')).reduce((sum,s)=>sum+cents(s.charge),0)/100;
+  return { bankTotal, ledgerTotal, bankCharges, issues: [...new Set(issues)], snapshot };
 }
 export function recordReconciliationReview(
   data: DemoData,
@@ -179,6 +190,7 @@ export function recordReconciliationReview(
     summary: {
       bankTotal: summary.bankTotal,
       ledgerTotal: summary.ledgerTotal,
+      bankCharges: summary.bankCharges,
       issues: summary.issues,
     },
   };

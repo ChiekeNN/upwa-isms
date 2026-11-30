@@ -36,6 +36,7 @@ const ID_PREFIX: Record<CollectionKey, string> = {
   paymentBatches: "pbg",
   reconciliationReviews: "recon",
   financeCorrections: "correction",
+  bankSettlements: "settlement",
   familyRequests: "freq",
   familyReports: "frpt",
   students: "stu",

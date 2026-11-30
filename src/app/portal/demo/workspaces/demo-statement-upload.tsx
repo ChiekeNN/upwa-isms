@@ -1,5 +1,6 @@
 "use client";
 
+import { settlementPaymentReserved, settlementReserved } from '../bank-settlements';
 import { useState } from 'react';
 import { Upload, Download } from 'lucide-react';
 import { parseStatement, type StatementLine } from '@/lib/finance/reconciliation';
@@ -9,7 +10,7 @@ import { naira, uid } from '../format';
 import { Button } from '../ui';
 
 import type {DemoData,Payment} from '../types';
-function rematchable(data:DemoData,p:Payment){return !p.batchId&&!paymentLinked(data,p.id)&&!(data.financeCorrections??[]).some(r=>r.status==='PENDING_REVIEW'&&r.paymentIds.includes(p.id))&&!(data.paymentBatches??[]).some(b=>b.status!=='REJECTED'&&b.paymentIds.includes(p.id));}
+function rematchable(data:DemoData,p:Payment){return !settlementPaymentReserved(data,p.id)&&!p.batchId&&!paymentLinked(data,p.id)&&!(data.financeCorrections??[]).some(r=>r.status==='PENDING_REVIEW'&&r.paymentIds.includes(p.id))&&!(data.paymentBatches??[]).some(b=>b.status!=='REJECTED'&&b.paymentIds.includes(p.id));}
 
 /** Presentation sandbox only. Never sends files or records to production APIs. */
 export function DemoStatementUpload(){
@@ -35,7 +36,7 @@ export function DemoStatementUpload(){
   notify(`${credits.length} sample credit(s) imported`,'success','Demo money-trail totals updated locally. Debits are previewed only; this is not a balance reconciliation.');setRows([]);setFilename('');
  }
  const available=snapshot.payments.filter(p=>p.status==='CONFIRMED'&&rematchable(snapshot,p));
- const candidates=snapshot.bankCredits.filter(c=>c.status==='UNMATCHED'&&!c.matchedBatchId&&!linkedPaymentIds(c).length).map(c=>({credit:c,payments:available.filter(p=>c.date>=p.paidAt&&p.reference.trim().toUpperCase()===c.reference.trim().toUpperCase()&&Math.round(p.amount*100)===Math.round(c.amount*100))}));
+ const candidates=snapshot.bankCredits.filter(c=>c.status==='UNMATCHED'&&!settlementReserved(snapshot,c.id)&&!c.matchedBatchId&&!linkedPaymentIds(c).length).map(c=>({credit:c,payments:available.filter(p=>c.date>=p.paidAt&&p.reference.trim().toUpperCase()===c.reference.trim().toUpperCase()&&Math.round(p.amount*100)===Math.round(c.amount*100))}));
  return <section className="space-y-4 rounded-2xl border border-upwa-blue-200 bg-white p-5">
  <div><p className="text-xs font-bold uppercase tracking-wider text-upwa-blue-700">Super admin · demonstration tools</p><h3 className="mt-1 text-lg font-bold text-upwa-navy">Upload a bank statement</h3><p className="mt-2 text-sm text-slate-600">No additional sign-in is needed for this demonstration. Use a sample CSV to update the money trail and demonstrate matching. Nothing is sent to the school database or a bank.</p></div>
  <div className="flex flex-wrap items-center gap-3"><Button icon={<Download size={16}/>} onClick={downloadSample}>Download sample CSV</Button><label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-upwa-navy"><Upload size={16} aria-hidden="true"/> Choose sample statement<input type="file" accept=".csv,text/csv" disabled={busy} className="sr-only" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';setError('');setRows([]);setFilename('');if(!file)return;setBusy(true);try{if(file.size>2097152)throw new Error('Choose a CSV up to 2 MB.');const parsed=parseStatement(await file.text());setRows(parsed);setFilename(file.name);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}/></label></div>

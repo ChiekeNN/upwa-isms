@@ -315,6 +315,7 @@ export type Expense = {
 
 /** A line from the bank's own feed: money that actually reached the school. */
 export type BankCredit = {
+  settlementKey?: string;
   matchedPaymentIds?: string[];
   matchedBatchId?: string;
   id: string;
@@ -475,7 +476,7 @@ export type DemoPaymentBatch = {
 export type ReconciliationReview = {
   id: string; from: string; to: string; reviewedAt: string;
   reviewer: 'ACCOUNTANT' | 'PRESIDENT'; decision: 'SIGNED_OFF' | 'HELD'; note: string;
-  snapshot: string; summary: {bankTotal:number;ledgerTotal:number;issues:string[]};
+  snapshot: string; summary: {bankTotal:number;ledgerTotal:number;bankCharges?:number;issues:string[]};
 };
 export type FinanceCorrection = {
  id:string; paymentId:string; paymentIds:string[]; creditIds:string[]; batchIds:string[];
@@ -483,7 +484,14 @@ export type FinanceCorrection = {
  status:'PENDING_REVIEW'|'APPROVED'|'REJECTED'; sourceSnapshot:string;
  reviewedAt?:string; reviewedBy?:'ACCOUNTANT'|'PRESIDENT'; reviewNote?:string;
 };
+export type BankSettlement = {
+ id:string; targetKey:string; creditIds:string[]; charge:number; reason:string;
+ evidenceName:string; evidenceDataUrl:string; createdAt:string; createdBy:'BURSAR';
+ status:'PENDING_REVIEW'|'APPROVED'|'REJECTED'|'REVERSED';
+ releasedAt?:string; releaseNote?:string; releasedBy?:string; sourceSnapshot:string; reviewedAt?:string; reviewedBy?:'ACCOUNTANT'|'PRESIDENT'; reviewNote?:string;
+};
 export type DemoData = {
+ bankSettlements: BankSettlement[];
  financeCorrections: FinanceCorrection[];
   reconciliationReviews: ReconciliationReview[];
   paymentBatches: DemoPaymentBatch[];
