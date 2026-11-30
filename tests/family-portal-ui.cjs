@@ -80,6 +80,7 @@ for (const label of [
   "Fees & payments",
   "Results & attendance",
   "Notices & calendar",
+  "Pickup permissions",
   "Requests & messages",
 ])
   assert.ok(button(label));
@@ -151,6 +152,7 @@ for (const label of [
   "My children",
   "Results & attendance",
   "Notices & calendar",
+  "Pickup permissions",
 ])
   assert.ok(!button(label));
 click("Requests & messages");

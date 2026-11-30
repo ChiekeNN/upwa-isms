@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
+import { applyPickup, type PickupAction } from "./pickup";
 import { academicContext, buildDemoData } from "./seed";
 import { initialiseFamilyData } from "./family";
 import { applyDemoFinance, migrateCashLinks, type DemoFinanceAction } from "./payment-batches";
@@ -37,6 +38,8 @@ const ID_PREFIX: Record<CollectionKey, string> = {
   reconciliationReviews: "recon",
   financeCorrections: "correction",
   bankSettlements: "settlement",
+  pickupAuthorisations: "pickup",
+  pickupHandovers: "handover",
   familyRequests: "freq",
   familyReports: "frpt",
   students: "stu",
@@ -70,6 +73,7 @@ export type Toast = {
 };
 
 type DemoStore = {
+  commitPickup: (action:PickupAction) => {ok:true;blocked?:boolean;message?:string}|{ok:false;error:string};
   commitFinance: (action: DemoFinanceAction) => {ok: true} | {ok: false; error: string};
   data: DemoData | null;
   ready: boolean;
@@ -195,6 +199,12 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     } catch (error) { return {ok: false, error: (error as Error).message}; }
   }, []);
 
+  const commitPickup = useCallback<DemoStore['commitPickup']>((action)=>{
+    if(!dataRef.current)return {ok:false,error:'The demonstration is not ready.'};
+    try{const result=applyPickup(dataRef.current,action);setData(result.data);return {ok:true,blocked:result.blocked,message:result.message};}
+    catch(error){return {ok:false,error:(error as Error).message};}
+  },[]);
+
   const updateSettings = useCallback<DemoStore["updateSettings"]>((patch) => {
     setData((current) => (current ? { ...current, settings: { ...current.settings, ...patch } } : current));
   }, []);
@@ -211,8 +221,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   }, [notify]);
 
   const value = useMemo<DemoStore>(
-    () => ({ data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast, commitFinance }),
-    [data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast, commitFinance],
+    () => ({ data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast, commitFinance, commitPickup }),
+    [data, ready, create, update, remove, replaceAll, updateSettings, reset, toasts, notify, dismissToast, commitFinance, commitPickup],
   );
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;

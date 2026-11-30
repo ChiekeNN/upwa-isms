@@ -39,9 +39,11 @@ import { FinanceWorkspace } from "./demo/workspaces/finance";
 import { CalendarWorkspace, CommunicationsWorkspace, SettingsWorkspace, SubjectsWorkspace } from "./demo/workspaces/engagement";
 import { termLabel } from "./demo/format";
 import { FamilyWorkspace } from "./demo/workspaces/family";
+import { PickupGateWorkspace } from "./demo/workspaces/pickup";
 import { FamilyServiceDesk } from "./demo/workspaces/family-service-desk";
 
 type ModuleKey =
+  | "pickup"
   | "family"
   | "president"
   | "overview"
@@ -70,6 +72,7 @@ const MODULES: { key: ModuleKey; label: string; group: string; icon: typeof User
   { key: "results", label: "Report cards", group: "Academics", icon: FileText, blurb: "Preview the terminal report a parent receives, with positions and remarks." },
   { key: "subjects", label: "Subjects", group: "Academics", icon: BookMarked, blurb: "Curriculum configuration: codes, levels, classes and assigned teachers." },
   { key: "finance", label: "Fees & payments", group: "Bursary", icon: Wallet, blurb: "Invoices, the payment ledger, transfer review and the fee structure." },
+  { key: "pickup", label: "Pickup & gate", group: "Administration", icon: ClipboardCheck, blurb: "Review family pickup requests and record simulated gate verification, handovers and blocked attempts." },
   { key: "family", label: "Family Portal", group: "Family", icon: HeartHandshake, blurb: "Preview as a parent or financial sponsor: children, fees, published reports, attendance, notices and requests." },
   { key: "communications", label: "Communications", group: "Engagement", icon: MessageSquareText, blurb: "Compose, schedule and review SMS and email broadcasts." },
   { key: "calendar", label: "Calendar & events", group: "Engagement", icon: CalendarDays, blurb: "Term dates, examinations, ceremonies and the events parents see." },
@@ -163,6 +166,8 @@ function WorkspaceShell() {
         return <SubjectsWorkspace />;
       case "finance":
         return <FinanceWorkspace />;
+      case "pickup":
+        return <PickupGateWorkspace />;
       case "family":
         return <FamilyWorkspace />;
       case "communications":
