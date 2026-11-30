@@ -833,7 +833,7 @@ export function StaffWorkspace() {
         </div>
       ),
     },
-    { key: "role", header: "Role", render: (row) => <Badge tone={isStaffLeadership(row.role) ? "navy" : "blue"}>{row.role}</Badge> },
+    { key: "role", header: "Role", render: (row) => <Badge tone="blue">{row.role}</Badge> },
     { key: "subject", header: "Subject / assignment", hideBelow: "md", render: (row) => (
       <div>
         <p className="text-slate-800">{row.subject}</p>
