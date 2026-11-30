@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:family": "node tests/family-portal.cjs && node tests/family-portal-ui.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
@@ -36,6 +37,7 @@
     "@types/react-dom": "^18.3.1",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.5.33",
+    "react-test-renderer": "18.3.1",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.6.3"
   }

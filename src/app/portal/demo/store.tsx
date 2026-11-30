@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { academicContext, buildDemoData } from "./seed";
+import { initialiseFamilyData } from "./family";
 import { ensureStaffLeadership } from "./staff-directory";
 import { uid } from "./format";
 import type { CollectionKey, DemoData, EntityOf } from "./types";
@@ -29,6 +30,8 @@ const STORAGE_KEY = "upwa-isms:demo-portal";
 const STORAGE_VERSION = 5;
 
 const ID_PREFIX: Record<CollectionKey, string> = {
+  familyRequests: "freq",
+  familyReports: "frpt",
   students: "stu",
   guardians: "grd",
   staff: "stf",
@@ -102,7 +105,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
   // Hydrate after mount only, so server and client markup stay identical.
   useEffect(() => {
-    setData(readStored() ?? buildDemoData());
+    setData(initialiseFamilyData(readStored() ?? buildDemoData()));
     setReady(true);
   }, []);
 

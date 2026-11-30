@@ -189,6 +189,10 @@ export type Invoice = {
 };
 
 export type Payment = {
+  submittedByGuardianId?: string;
+  evidenceName?: string;
+  evidenceDataUrl?: string;
+  senderName?: string;
   id: string;
   receiptNumber: string;
   invoiceId: string;
@@ -441,7 +445,22 @@ export type ReceiptBook = {
   voided: { number: number; reason: string; approvedBy: string | null }[];
 };
 
+export type FamilyRequest = {
+  id: string; guardianId: string; studentId: string | null;
+  category: 'Fees' | 'Academics' | 'Welfare' | 'Administration' | 'Absence' | 'Record correction';
+  subject: string; body: string; absenceDate?: string;
+  status: 'OPEN' | 'AWAITING_PARENT' | 'RESOLVED'; createdAt: string;
+  replies: { by: 'FAMILY' | 'SCHOOL'; body: string; at: string }[];
+};
+export type FamilyReport = {
+  id: string; studentId: string; studentName: string; className: string;
+  session: string; term: TermCode; publishedAt: string; publishedBy: string;
+  kind: 'NUMERIC' | 'DEVELOPMENTAL'; rows: {subject:string;score:number;grade:string}[]; comment: string;
+};
+
 export type DemoData = {
+  familyRequests: FamilyRequest[];
+  familyReports: FamilyReport[];
   students: Student[];
   guardians: Guardian[];
   staff: Staff[];

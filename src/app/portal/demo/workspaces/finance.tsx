@@ -318,13 +318,16 @@ export function FinanceWorkspace() {
                         {naira(payment.amount)} · {payment.bank} · ref {payment.reference} · {formatDate(payment.paidAt)}
                       </p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                      {payment.evidenceDataUrl && <a href={payment.evidenceDataUrl} download={payment.evidenceName || 'transfer-evidence'} className="inline-flex items-center rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-upwa-navy">Download evidence</a>}
                       <Button
                         size="sm"
                         variant="primary"
                         onClick={() => {
-                          update("payments", payment.id, { status: "CONFIRMED" });
-                          notify("Transfer confirmed", "success", `${naira(payment.amount)} matched to ${payment.receiptNumber}.`);
+                          if (payment.submittedByGuardianId && !window.confirm('Demonstration review: have you checked the transfer evidence against the sample bank records? This does not verify a real bank transaction.')) return;
+                          const receiptNumber = payment.submittedByGuardianId ? `UPWA/RCPT/${payment.id.toUpperCase()}` : payment.receiptNumber;
+                          update("payments", payment.id, { status: "CONFIRMED", receiptNumber });
+                          notify("Transfer confirmed", "success", `${naira(payment.amount)} matched to ${receiptNumber}.`);
                         }}
                       >
                         Confirm
@@ -334,7 +337,7 @@ export function FinanceWorkspace() {
                         variant="dangerOutline"
                         onClick={() => {
                           update("payments", payment.id, { status: "REJECTED" });
-                          notify("Transfer rejected", "danger", "The family will be notified to re-upload evidence.");
+                          notify("Transfer rejected", "danger", "The status is visible in family payment history. No external notification was sent.");
                         }}
                       >
                         Reject
