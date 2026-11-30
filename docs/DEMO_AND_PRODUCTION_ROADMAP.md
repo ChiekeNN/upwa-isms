@@ -94,3 +94,12 @@ See [BANK_SETTLEMENTS.md](BANK_SETTLEMENTS.md) for the walkthrough and demonstra
 - [ ] Live authenticated guardian/staff rights, custody safeguards, private photos, trusted time, audit retention and real escalation delivery.
 
 See [PICKUP_AND_GATE.md](PICKUP_AND_GATE.md). Next family-service increment: consent slips and acknowledgements.
+
+### Consent slips / parent acknowledgements demonstration
+- [x] School drafts, class/named/all-pupil targeting, recipient preview and immutable publication snapshots.
+- [x] Explicit child-specific agree/decline (no preselected agreement), distinct read acknowledgements, WAT deadlines and response history.
+- [x] Outstanding/changed-link follow-up registers, local reminder history (not message delivery), closure and post-closure withdrawal of previously given consent.
+- [x] Family/register PDFs, sponsor exclusions, household isolation and atomic duplicate-response checks.
+- [ ] Authenticated guardian rights, legally reviewed consent/e-signatures, retention policy, real reminder delivery and live database/security integration.
+
+Walkthrough and limits: [CONSENT_AND_ACKNOWLEDGEMENTS.md](CONSENT_AND_ACKNOWLEDGEMENTS.md).
