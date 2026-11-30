@@ -20,7 +20,7 @@ export type AttendanceStatus = "PRESENT" | "ABSENT" | "LATE" | "EXCUSED";
 
 export type PaymentMethod = "BANK_TRANSFER" | "PAYSTACK" | "CASH_BURSARY";
 
-export type PaymentStatus = "CONFIRMED" | "PENDING_REVIEW" | "REJECTED";
+export type PaymentStatus = "CONFIRMED" | "PENDING_REVIEW" | "REJECTED" | "REVERSED";
 
 export type InvoiceStatus = "PAID" | "PART_PAYMENT" | "OUTSTANDING" | "OVERDUE";
 
@@ -466,7 +466,7 @@ export type DemoPaymentBatch = {
   id: string; kind: 'FAMILY_TRANSFER' | 'CASH_DEPOSIT'; guardianId?: string;
   paymentIds: string[]; amount: number; reference: string; date: string; bank: string;
   senderName: string; evidenceName: string; evidenceDataUrl: string;
-  status: 'PENDING_REVIEW' | 'CONFIRMED' | 'REJECTED'; createdAt: string;
+  status: 'PENDING_REVIEW' | 'CONFIRMED' | 'REJECTED' | 'REVERSED'; createdAt: string;
   createdBy: 'FAMILY' | 'BURSAR'; reviewedBy?: string; reviewedAt?: string;
   reviewNote?: string; matchedBankCreditId?: string;
   history: {at:string;action:string;by:string;note:string}[];
@@ -477,7 +477,14 @@ export type ReconciliationReview = {
   reviewer: 'ACCOUNTANT' | 'PRESIDENT'; decision: 'SIGNED_OFF' | 'HELD'; note: string;
   snapshot: string; summary: {bankTotal:number;ledgerTotal:number;issues:string[]};
 };
+export type FinanceCorrection = {
+ id:string; paymentId:string; paymentIds:string[]; creditIds:string[]; batchIds:string[];
+ kind:'UNMATCH'|'REVERSE'; reason:string; createdAt:string; createdBy:'BURSAR';
+ status:'PENDING_REVIEW'|'APPROVED'|'REJECTED'; sourceSnapshot:string;
+ reviewedAt?:string; reviewedBy?:'ACCOUNTANT'|'PRESIDENT'; reviewNote?:string;
+};
 export type DemoData = {
+ financeCorrections: FinanceCorrection[];
   reconciliationReviews: ReconciliationReview[];
   paymentBatches: DemoPaymentBatch[];
   familyRequests: FamilyRequest[];

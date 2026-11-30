@@ -1,3 +1,4 @@
+import { applyCorrection, type CorrectionAction } from "./finance-corrections";
 import { recordReconciliationReview } from "./reconciliation-review";
 import type { BankCredit, DemoData, DemoPaymentBatch, Payment } from "./types";
 import { familyInvoices, invoiceOutstanding } from "./family";
@@ -25,6 +26,7 @@ export function cashAvailable(data: DemoData) {
     (p) =>
       p.status === "CONFIRMED" &&
       p.method === "CASH_BURSARY" &&
+      !(data.financeCorrections ?? []).some(r => r.status === 'PENDING_REVIEW' && r.paymentIds.includes(p.id)) &&
       !paymentLinked(data, p.id) &&
       !(data.paymentBatches ?? []).some(
         (b) => b.status !== "REJECTED" && b.paymentIds.includes(p.id),
@@ -42,6 +44,8 @@ export function cashAvailable(data: DemoData) {
 }
 export function paymentLocked(data: DemoData, payment: Payment) {
   return (
+    payment.status === 'REVERSED' ||
+    (data.financeCorrections ?? []).some(r => r.paymentIds.includes(payment.id)) ||
     Boolean(payment.batchId) ||
     paymentLinked(data, payment.id) ||
     (data.paymentBatches ?? []).some(
@@ -99,6 +103,7 @@ type Source = {
   evidenceDataUrl: string;
 };
 export type DemoFinanceAction =
+  | CorrectionAction
   | ({type: "RECORD_PERIOD_REVIEW"} & Parameters<typeof recordReconciliationReview>[1])
   | ({
       type: "SUBMIT_FAMILY_BATCH";
@@ -122,6 +127,7 @@ export function applyDemoFinance(
   action: DemoFinanceAction,
   now = new Date().toISOString(),
 ): DemoData {
+  if (action.type === "REQUEST_CORRECTION" || action.type === "REVIEW_CORRECTION") return applyCorrection(data, action, now);
   if (action.type === "RECORD_PERIOD_REVIEW") return recordReconciliationReview(data, action, now);
   const batches = data.paymentBatches ?? [];
   const iso = (value: string) =>

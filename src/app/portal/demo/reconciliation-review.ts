@@ -16,6 +16,7 @@ export function reconciliationSummary(
   const credits = data.bankCredits.filter((c) => inPeriod(c.date));
   const batches = (data.paymentBatches ?? []).filter((b) => inPeriod(b.date));
   const issues: string[] = [];
+  (data.financeCorrections ?? []).filter(r=>r.status === "PENDING_REVIEW").forEach(r=>issues.push(`Pending correction: ${r.id}`));
   payments
     .filter((p) => p.status === "PENDING_REVIEW")
     .forEach((p) => issues.push(`Pending payment: ${p.reference} (${p.id})`));
@@ -120,6 +121,7 @@ export function reconciliationSummary(
     credits: clean(data.bankCredits),
     batches: clean(data.paymentBatches ?? []),
     invoices: clean(data.invoices),
+    corrections: clean((data.financeCorrections ?? []).map(({sourceSnapshot,...rest})=>rest)),
   });
   return { bankTotal, ledgerTotal, issues: [...new Set(issues)], snapshot };
 }

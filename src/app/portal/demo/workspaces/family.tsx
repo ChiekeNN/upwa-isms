@@ -754,7 +754,7 @@ function FamilyHousehold({
                                 ? "Under school review"
                                 : p.status === "CONFIRMED"
                                   ? "Verified in demo ledger"
-                                  : "Rejected — contact Fees"}
+                                  : p.status === "REVERSED" ? "Reversed — contact Fees" : "Rejected — contact Fees"}
                             </Badge>
                           </div>
                           {p.evidenceName && (
