@@ -1,6 +1,6 @@
-import PortalWorkspace from '../portal-workspace';
+import { redirect } from "next/navigation";
 
-/** Authenticated records stay separate from the public demonstration. */
-export default function LivePortalPage() {
-  return <PortalWorkspace />;
+/** Backwards compatibility: the live portal is now the real /portal. */
+export default function LivePortalRedirect() {
+  redirect("/portal");
 }

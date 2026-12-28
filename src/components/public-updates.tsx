@@ -112,7 +112,7 @@ export default function PublicUpdates({ entries = [] }: { entries?: PublicConten
                       Draft, review and publish news, events and achievements from the content workspace. Published
                       entries flow straight to this page and to each division micro-portal.
                     </p>
-                    <Link href="/portal" className="btn-navy mt-6 w-full">
+                    <Link href="/portal/demo" className="btn-navy mt-6 w-full">
                       Open the portal demo <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </div>

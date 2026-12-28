@@ -18,7 +18,7 @@ const DIVISION_LINKS = [
 
 const SERVICE_LINKS = [
   { href: "/admissions", label: "Online admissions" },
-  { href: "/portal", label: "Portal demonstration" },
+  { href: "/portal/demo", label: "Portal demonstration" },
   { href: "/login", label: "Family & staff sign in" },
   { href: "/alumnae", label: "Alumnae & giving" },
 ];
