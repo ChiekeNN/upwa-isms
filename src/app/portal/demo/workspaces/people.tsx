@@ -782,7 +782,7 @@ export function StaffWorkspace() {
   const viewing = staff.find(person => person.id === viewingId);
 
   const schema: FieldSchema[] = [
-    { name: "title", label: "Title", type: "select", options: ["Mr.", "Mrs.", "Miss", "Ms.", "Dr.", "Professor (Mrs.)", "Engr.", "Pastor"], required: true },
+    { name: "title", label: "Title", type: "select", options: ["Mr.", "Mrs.", "Miss", "Ms.", "Dr.", "Professor", "Engr.", "Pastor"], required: true },
     { name: "firstName", label: "First name", required: true },
     { name: "lastName", label: "Surname", required: true },
     { name: "gender", label: "Gender", type: "select", options: ["FEMALE", "MALE"], required: true },

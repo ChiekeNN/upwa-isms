@@ -16,7 +16,7 @@ export function orderStaffDirectory(staff: Staff[]): Staff[] {
 export function ensureStaffLeadership(staff: Staff[]): Staff[] {
   const leaders: Staff[] = [
     {id:'stf-upwa-president',staffNumber:'UPWA/LEAD/PRESIDENT',title:'Dr.',firstName:'Chinwe',lastName:'Chike',gender:'FEMALE',role:'UPWA President',subject:'—',assignedClass:'UPWA leadership',phone:'',email:'',employmentDate:'',status:'ACTIVE'},
-    {id:'stf-upwa-vice-president',staffNumber:'UPWA/LEAD/VICE-PRESIDENT',title:'Professor (Mrs.)',firstName:'Adedamola Olutoyin',lastName:'Onyeaso',gender:'FEMALE',role:'UPWA Vice President',subject:'—',assignedClass:'UPWA leadership',phone:'',email:'',employmentDate:'',status:'ACTIVE'},
+    {id:'stf-upwa-vice-president',staffNumber:'UPWA/LEAD/VICE-PRESIDENT',title:'Professor',firstName:'Adedamola Olutoyin',lastName:'Onyeaso',gender:'FEMALE',role:'UPWA Vice President',subject:'—',assignedClass:'UPWA leadership',phone:'',email:'',employmentDate:'',status:'ACTIVE'},
   ];
   const missing=leaders.filter(leader=>!staff.some(person=>person.id===leader.id||person.role===leader.role));
   return missing.length ? [...staff,...missing] : staff;

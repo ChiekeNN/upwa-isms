@@ -13,7 +13,7 @@ const sorted=orderStaffDirectory(upgraded);
 assert.deepEqual(sorted.slice(0,5).map(p=>p.role),STAFF_LEADERSHIP_ORDER);
 assert.deepEqual(sorted.slice(5).map(p=>p.id),['teacher1','teacher2']);
 assert.equal(sorted[0].firstName+' '+sorted[0].lastName,'Chinwe Chike');
-assert.equal(sorted[1].title+' '+sorted[1].firstName+' '+sorted[1].lastName,'Professor (Mrs.) Adedamola Olutoyin Onyeaso');
+assert.equal(sorted[1].title+' '+sorted[1].firstName+' '+sorted[1].lastName,'Professor Adedamola Olutoyin Onyeaso');
 const edited=upgraded.map(p=>p.role==='UPWA President'?{...p,photoUrl:'uploaded-president-photo',phone:'test-contact'}:p);
 assert.equal(ensureStaffLeadership(edited),edited);
 assert.equal(orderStaffDirectory(edited)[0].photoUrl,'uploaded-president-photo');
