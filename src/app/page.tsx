@@ -189,21 +189,21 @@ const PLATFORM_SERVICES = [
   {
     title: "Family portal",
     body: "A family view of learning and school information — attendance, results, communications and invoices for authorised parents and guardians.",
-    href: "/portal",
+    href: "/portal/demo",
     cta: "See the family view",
     icon: Users,
   },
   {
     title: "Staff & academic workspace",
     body: "Academic structure, records and reporting for authorised teachers, class handlers and administrators — sessions, classes, subjects and assessment.",
-    href: "/portal",
+    href: "/portal/demo",
     cta: "See the staff view",
     icon: Briefcase,
   },
   {
     title: "Secure result verification",
     body: "Term reports carry a verification reference, so results can be confirmed directly with the school instead of relying on printed copies alone.",
-    href: "/portal",
+    href: "/portal/demo",
     cta: "How verification works",
     icon: ShieldCheck,
   },
@@ -328,7 +328,7 @@ export default async function HomePage() {
                       Explore our schools
                     </Link>
                     <Link
-                      href="/portal"
+                      href="/portal/demo"
                       className="group inline-flex items-center gap-1.5 px-2 py-3.5 text-sm font-semibold text-upwa-blue-200 transition-colors hover:text-white"
                     >
                       <span className="link-sweep">View the portal demo</span>
@@ -951,7 +951,7 @@ export default async function HomePage() {
                 </Reveal>
                 <Reveal delay={170}>
                   <div className="mt-8 flex flex-wrap gap-3">
-                    <Link href="/portal" className="btn-navy">
+                    <Link href="/portal/demo" className="btn-navy">
                       Explore the portal demo <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                     <Link href="/login" className="btn-outline">
@@ -1025,7 +1025,7 @@ export default async function HomePage() {
                   Begin an application <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/portal"
+                  href="/portal/demo"
                   className="btn border border-upwa-midnight/25 bg-white/70 px-8 py-4 text-upwa-midnight backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white"
                 >
                   Explore the portal demo

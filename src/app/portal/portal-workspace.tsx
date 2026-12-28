@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ReconciliationWorkspace } from "./reconciliation-workspace";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -96,7 +97,7 @@ export default function PortalWorkspace() {
   const loadMe = useCallback(async () => {
     const response = await fetch("/api/portal/me", { cache: "no-store" });
     if (response.status === 401) {
-      router.replace("/portal/live/login");
+      router.replace("/login");
       return;
     }
     const result = await response.json();
@@ -241,6 +242,7 @@ export default function PortalWorkspace() {
               {canAll && <option value="ALL">All UPWA Schools</option>}
               {me.divisions.map((item) => <option key={item.id} value={item.code}>{item.name}</option>)}
             </select>
+            {permissions.includes("registry.manage") && <Link href="/portal/family-accounts" className="rounded-lg border border-white/20 px-3 py-2 text-sm font-medium hover:bg-white/10">Family accounts</Link>}
             <button onClick={signOutAndReset} className="rounded-lg border border-white/20 px-3 py-2 text-sm font-medium hover:bg-white/10">Sign out</button>
           </div>
         </div>

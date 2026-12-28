@@ -1,0 +1,89 @@
+# Portal access — parents, staff and the demonstration
+
+How every audience reaches the portal after the August 2026 access changes.
+
+## One sign-in for everyone
+
+| Who | Where | What they see |
+|---|---|---|
+| Parents & guardians | `/login` | Their own children only: report cards, fees, attendance |
+| Pupils (where enabled) | `/login` | Their own published record |
+| Staff | `/login` | The school workspace allowed by their role |
+| Public visitor | `/portal/demo` | Fictional sample data, no sign-in, never real records |
+
+`/login` is the single front door. **The role attached to the account decides what
+appears after sign-in** — there is no separate parent URL to remember.
+
+- After sign-in, everyone lands on `/portal`.
+- `/portal` reads the account's roles on the server: a family account gets the
+  family shell, staff get the workspace, an unassigned account is told its role is
+  pending.
+- `/portal/live` and `/portal/live/login` are permanent redirects kept for old
+  links.
+- The public website's "Portal sign in" button, the footer link and the homepage
+  all point at `/login`. "View the portal demo" buttons point at `/portal/demo`.
+
+### Why the demo moved
+
+The demonstration used to sit on `/portal`, which meant a parent clicking
+"Family & staff sign in" landed in a super-admin demo with a household selector.
+It now lives at its own path so no family can mistake sample pupils for their own.
+
+## Inviting a parent (school staff)
+
+1. Sign in with a staff account that holds `registry.manage` (Head Teacher,
+   Principal, Admissions Officer, Bursar, Executive Board, President).
+2. Open **Portal → Family accounts** (`/portal/family-accounts`), or the
+   **Family accounts** button in the portal header.
+3. Choose the division, find the guardian, press **Send invitation**.
+4. The invitation goes to the **email already on the guardian record** — never to
+   an address typed by the family, and never to an admission number.
+5. Accepting the invitation lets the parent set their own password. The action
+   also links `guardians.user_id` to the new auth user and grants
+   `PARENT_GUARDIAN`, so the parent sees only their linked children.
+
+Guardrails:
+
+- Guardians with no email on file cannot be invited; the screen says so.
+- A guardian who already has a sign-in is not re-invited — send a password reset.
+- A family account opening `/portal/family-accounts` is told the page is for staff.
+- Parents are never created by self-signup.
+
+Requires `SUPABASE_SERVICE_ROLE_KEY` on the server. Without it the endpoint
+refuses with a clear message rather than falling back to weaker rules.
+
+## What a parent can download
+
+| Document | How | Notes |
+|---|---|---|
+| Report card | **Download PDF** on each issued report | Built from the frozen published snapshot |
+| Invoice | **Invoice** button on each fee row | Billed / confirmed paid / outstanding |
+| Statement of account | **Statement PDF** | Every invoice for the child |
+
+PDFs are generated in the browser with jsPDF from data the guardian was already
+authorised to read. The PDF is a rendering of that authorised response, not a new
+data path. Fees are shown in NGN, and only bursary-confirmed payments reduce a
+balance.
+
+A parent sees nothing until the school publishes and issues a report card — the
+approval chain (teacher → examinations officer → principal) still governs what is
+downloadable.
+
+## Requirements before real families use this
+
+1. `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL` set in the deployment.
+2. Guardian records carry an email address the parent actually reads.
+3. Guardians are linked to their children in `student_guardians`.
+4. Scores published and report versions issued by an authorised officer.
+5. Demo data removed from any environment that holds real pupils.
+
+## Screens added
+
+| Route | Purpose |
+|---|---|
+| `/login` | The single sign-in screen |
+| `/portal` | Role-aware front door (family shell or staff workspace) |
+| `/portal/family-accounts` | Staff-only invitation queue |
+| `/portal/demo` | The public demonstration |
+| `/api/portal/family-accounts` | `GET` guardian list, `POST` invitation |
