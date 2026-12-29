@@ -151,9 +151,13 @@ export async function POST(request: NextRequest) {
   let matchedOnFile = 0;
 
   if (type === "STUDENTS") {
+    // admission_number and staff_number are UNIQUE across the whole school, not per
+    // division, so the duplicate check must be school-wide too. Filtering it by
+    // division let a number that already sat in the other division pass the preview
+    // and then fail the entire commit inside the database.
     const [classResult, existingResult] = await Promise.all([
       access.supabase.from("classes").select("id, name").eq("division_id", access.divisionId),
-      access.supabase.from("students").select("admission_number, first_name, last_name, date_of_birth").eq("current_division_id", access.divisionId).limit(10000),
+      access.supabase.from("students").select("admission_number, first_name, last_name, date_of_birth").limit(20000),
     ]);
     if (classResult.error || existingResult.error) return NextResponse.json({ error: "Could not load authorised validation records." }, { status: 503 });
     const classNames = new Set((classResult.data ?? []).map((item) => (item.name as string).toLowerCase()));
@@ -165,7 +169,8 @@ export async function POST(request: NextRequest) {
     }
     checked = validatePeopleRows(rows, "STUDENTS", classNames, existing);
   } else if (type === "STAFF") {
-    const existingResult = await access.supabase.from("staff_profiles").select("staff_number").eq("division_id", access.divisionId).limit(10000);
+    // staff_number is UNIQUE school-wide for the same reason as admission_number.
+    const existingResult = await access.supabase.from("staff_profiles").select("staff_number").limit(20000);
     if (existingResult.error) return NextResponse.json({ error: "Could not load authorised validation records." }, { status: 503 });
     const existing = new Set<string>((existingResult.data ?? []).map((item) => `id:${(item as { staff_number: string }).staff_number.toLowerCase()}`));
     checked = validatePeopleRows(rows, "STAFF", new Set(), existing);
