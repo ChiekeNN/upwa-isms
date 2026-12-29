@@ -17,7 +17,9 @@
     "test:consent": "node tests/consent.cjs && node tests/consent-ui.cjs",
     "test:report-approval": "node tests/report-approval.cjs && node tests/report-approval-ui.cjs",
     "test:family-import": "node tests/family-import.cjs",
-    "test:readiness": "node tests/import-readiness.cjs"
+    "test:readiness": "node tests/import-readiness.cjs",
+    "demo:audit": "node scripts/render-audit-demo.cjs",
+    "test:audit": "node tests/audit-engine.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
