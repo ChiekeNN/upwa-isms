@@ -72,6 +72,37 @@ pupil, and the adult has a sign-in. The pupil importer alone is not enough.
 Every import previews first: nothing is written until the preview is clean, and
 no existing pupil, staff, guardian or link is ever overwritten.
 
+## Before the real data goes in
+
+The import panel opens with a **Before the real data goes in** checklist
+(`GET /api/portal/import/readiness?division=…`). It reads counts, never records,
+so it cannot show anything the person could not already open. Each line is
+**ready**, **worth fixing** or **blocks the upload**, and says what to do.
+
+It answers the questions that otherwise surface as a failed upload:
+
+| Line | Blocks? | What it means |
+|---|---|---|
+| Database | yes | The project is paused or the migrations were never applied — nothing else on the panel is trustworthy |
+| Guardian and family-link import | yes | `20261228120000_family_import.sql` has not been applied, so only pupils and staff can be loaded |
+| Current academic period | yes | Pupil import refuses to place a pupil in a division with no current session and term |
+| Classes | yes | `class_name` in the pupil file must match a class that already exists |
+| Pupils / Staff | no | How many are on file for this division |
+| Family links | no | Pupils with no guardian, or no links at all — those families cannot see anything |
+| Email addresses for parents | no | Invitations go to the email on file; a guardian without one cannot sign in |
+| Invitations | yes | `SUPABASE_SERVICE_ROLE_KEY` is missing, so no invitation can be sent |
+| Parent sign-in | no | How many guardians still need inviting |
+
+Run it before the upload, not after. A line marked *blocks the upload* must be
+cleared first; an *worth fixing* line will let the file in but will strand the
+families it names.
+
+One related trap: `students.admission_number` and `staff_profiles.staff_number`
+are **UNIQUE across the whole school**, not per division. The duplicate check in
+the importer is school-wide for that reason — filtering it by division let a
+number already used in the other division pass the preview and then fail the
+entire commit.
+
 ## What a parent can download
 
 | Document | How | Notes |

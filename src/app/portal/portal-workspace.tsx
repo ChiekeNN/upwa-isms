@@ -466,12 +466,30 @@ function ImportPanel({ division, onComplete }: { division: string; onComplete: (
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [readiness, setReadiness] = useState<{ headline: string; ready: boolean; checks: { id: string; title: string; status: "ready" | "attention" | "blocked"; detail: string; fix: string }[] } | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [readinessError, setReadinessError] = useState("");
 
   const loadJobs = useCallback(async () => {
     const response = await fetch(`/api/portal/import?division=${encodeURIComponent(division)}`, { cache: "no-store" });
     if (response.ok) { const result = await response.json(); setJobs(result.jobs ?? []); }
   }, [division]);
   useEffect(() => { loadJobs(); }, [loadJobs]);
+
+  const checkReadiness = useCallback(async () => {
+    setChecking(true); setReadinessError("");
+    try {
+      const response = await fetch(`/api/portal/import/readiness?division=${encodeURIComponent(division)}`, { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) { setReadinessError(result.error ?? "The readiness check could not run."); return; }
+      setReadiness(result);
+    } catch {
+      setReadinessError("The readiness check could not reach the server.");
+    } finally {
+      setChecking(false);
+    }
+  }, [division]);
+  useEffect(() => { checkReadiness(); }, [checkReadiness]);
 
   async function runImport(action: "preview" | "commit") {
     if (!file) { setError("Choose a CSV file first."); return; }
@@ -500,6 +518,21 @@ function ImportPanel({ division, onComplete }: { division: string; onComplete: (
   return <section className="rounded-2xl border border-slate-200 bg-white p-5">
     <h2 className="font-bold text-upwa-navy">Spreadsheet / CSV import</h2>
     <p className="mt-1 text-xs leading-5 text-slate-600">Import pupils, staff, guardians and family links with a validation preview. Import only inserts new identities; duplicates must be reconciled and no historical record is silently changed.</p>
+    <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Before the real data goes in</h3>
+        <button type="button" disabled={checking} onClick={checkReadiness} className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-[11px] font-semibold text-slate-700 disabled:opacity-50">{checking ? "Checking…" : "Check again"}</button>
+      </div>
+      {readinessError && <p role="alert" className="mt-2 text-xs text-rose-700">{readinessError}</p>}
+      {readiness && <div className="mt-3">
+        <p className={`text-sm font-semibold ${readiness.ready ? "text-upwa-green-800" : "text-rose-700"}`}>{readiness.headline}</p>
+        <ul className="mt-2 space-y-2">{readiness.checks.map((check) => <li key={check.id} className="rounded-lg border border-slate-200 bg-white p-3 text-xs">
+          <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-800"><span aria-hidden className={`inline-block h-2 w-2 rounded-full ${check.status === "ready" ? "bg-upwa-green-700" : check.status === "attention" ? "bg-upwa-orange-700" : "bg-rose-600"}`} />{check.title}<span className="font-normal text-slate-400">{check.status === "ready" ? "ready" : check.status === "attention" ? "worth fixing" : "blocks the upload"}</span></p>
+          <p className="mt-1 leading-5 text-slate-600">{check.detail}</p>
+          {check.fix && <p className="mt-1 leading-5 text-slate-500"><span className="font-semibold">Fix: </span>{check.fix}</p>}
+        </li>)}</ul>
+      </div>}
+    </div>
     <div className="mt-4 grid gap-3 sm:grid-cols-3">
       <label className="text-xs font-semibold text-slate-600">Record type<select value={entityType} onChange={(event) => { setEntityType(event.target.value as "STUDENTS" | "STAFF" | "GUARDIANS" | "FAMILY_LINKS"); setPreview(null); }} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="STUDENTS">Students</option><option value="STAFF">Staff</option><option value="GUARDIANS">Parents / guardians</option><option value="FAMILY_LINKS">Family links (parent to child)</option></select></label>
       <label className="text-xs font-semibold text-slate-600 sm:col-span-2">CSV file<input type="file" accept=".csv,text/csv" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setPreview(null); }} className="mt-1 block w-full text-sm" /></label>
