@@ -52,6 +52,26 @@ Guardrails:
 Requires `SUPABASE_SERVICE_ROLE_KEY` on the server. Without it the endpoint
 refuses with a clear message rather than falling back to weaker rules.
 
+## Loading families (order matters)
+
+A parent sees a child only when **two** links exist: the adult is linked to the
+pupil, and the adult has a sign-in. The pupil importer alone is not enough.
+
+1. **Classes and subjects first** — a pupil cannot be imported into a class that
+   does not exist.
+2. **Pupils** (`STUDENTS` import) — `admission_number, first_name, last_name, class_name`.
+3. **Guardians** (`GUARDIANS` import) — `full_name, phone`; optional `email`.
+   An adult whose phone is already on file is reused, never duplicated, so
+   re-running the file is safe. Phone numbers are compared in one canonical form
+   (`0803…` = `+234803…`).
+4. **Links** (`FAMILY_LINKS` import) — `admission_number, guardian_phone,
+   relationship`; optional `is_primary_payer`, `can_authorize_pickup` (YES/NO).
+   Guardians must be committed before links, because a link needs a real adult.
+5. **Invite** the parent from `/portal/family-accounts` using the email on file.
+
+Every import previews first: nothing is written until the preview is clean, and
+no existing pupil, staff, guardian or link is ever overwritten.
+
 ## What a parent can download
 
 | Document | How | Notes |

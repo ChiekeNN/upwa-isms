@@ -459,7 +459,7 @@ function StaffList({ staff, division, onCreated }: { staff: StaffMember[]; divis
 }
 
 function ImportPanel({ division, onComplete }: { division: string; onComplete: () => Promise<void> }) {
-  const [entityType, setEntityType] = useState<"STUDENTS" | "STAFF">("STUDENTS");
+  const [entityType, setEntityType] = useState<"STUDENTS" | "STAFF" | "GUARDIANS" | "FAMILY_LINKS">("STUDENTS");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<{ jobId: string; totalRows: number; validRows: number; duplicateRows: number; errorRows: number; canCommit: boolean; rows: { line: number; values: Record<string, string>; errors: string[] }[] } | null>(null);
   const [jobs, setJobs] = useState<{ id: string; entity_type: string; source_filename: string; total_rows: number; inserted_rows: number; error_rows: number; status: string; created_at: string }[]>([]);
@@ -492,23 +492,23 @@ function ImportPanel({ division, onComplete }: { division: string; onComplete: (
       await loadJobs();
     } else {
       setPreview(null); setFile(null);
-      setNotice(`${result.importedRows} records were inserted. No existing student or staff records were overwritten.`);
+      setNotice(`${result.importedRows} new records were created. Existing pupils, staff, guardians and links were never overwritten.`);
       await loadJobs(); await onComplete();
     }
   }
 
   return <section className="rounded-2xl border border-slate-200 bg-white p-5">
     <h2 className="font-bold text-upwa-navy">Spreadsheet / CSV import</h2>
-    <p className="mt-1 text-xs leading-5 text-slate-600">Import pupil or staff profiles with a validation preview. Import only inserts new identities; duplicates must be reconciled and no historical record is silently changed.</p>
+    <p className="mt-1 text-xs leading-5 text-slate-600">Import pupils, staff, guardians and family links with a validation preview. Import only inserts new identities; duplicates must be reconciled and no historical record is silently changed.</p>
     <div className="mt-4 grid gap-3 sm:grid-cols-3">
-      <label className="text-xs font-semibold text-slate-600">Record type<select value={entityType} onChange={(event) => { setEntityType(event.target.value as "STUDENTS" | "STAFF"); setPreview(null); }} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="STUDENTS">Students</option><option value="STAFF">Staff</option></select></label>
+      <label className="text-xs font-semibold text-slate-600">Record type<select value={entityType} onChange={(event) => { setEntityType(event.target.value as "STUDENTS" | "STAFF" | "GUARDIANS" | "FAMILY_LINKS"); setPreview(null); }} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="STUDENTS">Students</option><option value="STAFF">Staff</option><option value="GUARDIANS">Parents / guardians</option><option value="FAMILY_LINKS">Family links (parent to child)</option></select></label>
       <label className="text-xs font-semibold text-slate-600 sm:col-span-2">CSV file<input type="file" accept=".csv,text/csv" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setPreview(null); }} className="mt-1 block w-full text-sm" /></label>
     </div>
-    <p className="mt-2 text-[11px] text-slate-500">Student columns: admission_number, first_name, last_name, class_name; optional middle_name, date_of_birth (YYYY-MM-DD), gender. Staff columns: staff_number, full_name; optional position_title, employment_status, subjects (semicolon-separated).</p>
+    <p className="mt-2 text-[11px] text-slate-500">Student columns: admission_number, first_name, last_name, class_name; optional middle_name, date_of_birth (YYYY-MM-DD), gender. Staff columns: staff_number, full_name; optional position_title, employment_status, subjects (semicolon-separated). Guardian columns: full_name, phone; optional email. Family link columns: admission_number, guardian_phone, relationship; optional is_primary_payer and can_authorize_pickup (YES/NO). Import the guardians file before the links file.</p>
     <button disabled={busy || !file} onClick={() => runImport("preview")} className="mt-3 rounded-lg bg-upwa-blue-700 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{busy ? "Checking…" : "Validate and preview"}</button>
     {preview && <div className="mt-4 rounded-xl border border-slate-200 p-4">
       <div className="flex flex-wrap gap-3 text-xs font-semibold"><span>{preview.totalRows} rows</span><span className="text-upwa-green-800">{preview.validRows} valid</span><span className="text-upwa-orange-800">{preview.duplicateRows} possible duplicates</span><span className="text-rose-700">{preview.errorRows} rows with issues</span></div>
-      <div className="mt-3 max-h-64 overflow-auto rounded-lg border border-slate-100">{preview.rows.map((row) => <div key={row.line} className="border-b border-slate-100 p-3 text-xs"><p className="font-semibold">CSV row {row.line} · {row.values.admission_number ?? row.values.staff_number ?? "Record"} · {row.values.first_name ?? row.values.full_name ?? ""}</p>{row.errors.length > 0 ? <ul className="mt-1 list-disc pl-4 text-rose-700">{row.errors.map((message) => <li key={message}>{message}</li>)}</ul> : <p className="mt-1 text-upwa-green-800">Ready to insert</p>}</div>)}</div>
+      <div className="mt-3 max-h-64 overflow-auto rounded-lg border border-slate-100">{preview.rows.map((row) => <div key={row.line} className="border-b border-slate-100 p-3 text-xs"><p className="font-semibold">CSV row {row.line} · {row.values.admission_number ?? row.values.staff_number ?? row.values.full_name ?? row.values.guardian_phone ?? "Record"} · {row.values.first_name ?? row.values.full_name ?? ""}</p>{row.errors.length > 0 ? <ul className="mt-1 list-disc pl-4 text-rose-700">{row.errors.map((message) => <li key={message}>{message}</li>)}</ul> : <p className="mt-1 text-upwa-green-800">Ready to insert</p>}</div>)}</div>
       <button disabled={busy || !preview.canCommit} onClick={() => runImport("commit")} className="mt-3 rounded-lg bg-upwa-green-700 px-4 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{busy ? "Importing…" : "Confirm insert"}</button>
     </div>}
     {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
