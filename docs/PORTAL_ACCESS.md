@@ -74,7 +74,13 @@ no existing pupil, staff, guardian or link is ever overwritten.
 
 ## Before the real data goes in
 
-The import panel opens with a **Before the real data goes in** checklist
+The importer has its own **Import data** tab in the portal module bar (it used to
+sit underneath the pupils registry, where guardians and family links were not
+looked for). It needs `registry.manage` and one selected division: every file is
+written into a single division, so *All UPWA Schools* shows a prompt instead of
+the panel.
+
+The import tab opens with a **Before the real data goes in** checklist
 (`GET /api/portal/import/readiness?division=…`). It reads counts, never records,
 so it cannot show anything the person could not already open. Each line is
 **ready**, **worth fixing** or **blocks the upload**, and says what to do.

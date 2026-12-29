@@ -218,6 +218,24 @@ const find = (report, id) => report.checks.find((check) => check.id === id);
   assert.match(panel, /\/api\/portal\/import\/readiness\?division=/, "the import panel must call the route");
   assert.match(panel, /Before the real data goes in/, "the panel must label the check");
   assert.match(panel, /blocks the upload/, "the panel must distinguish blocking checks from warnings");
+
+  // The importer had its own tab added because guardians and family links were
+  // hidden underneath the pupils tab, where nobody looked for them.
+  assert.match(panel, /import: \["registry\.manage"\]/, "the Import data tab needs registry.manage");
+  assert.match(panel, /item === "import" \? "Import data"/, "the tab must be labelled Import data");
+  assert.match(panel, /view === "import" \?/, "the tab must render its own branch");
+  assert.equal(
+    (panel.match(/<ImportPanel/g) || []).length,
+    1,
+    "ImportPanel must be rendered in exactly one place",
+  );
+  assert.match(panel, /view === "import"[\s\S]{0,400}ImportPanel division=\{division\} onComplete=\{loadModuleData\}/, "the tab must own the panel");
+  assert.doesNotMatch(
+    panel,
+    /canCreate && <ImportPanel/,
+    "the panel must no longer be nested inside the pupils registry",
+  );
+  assert.match(panel, /Choose one school division/, "the tab must explain the All-schools case");
 }
 
 /* ---------------------------------------------------------------- */

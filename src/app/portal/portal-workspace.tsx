@@ -36,7 +36,7 @@ type AcademicSetupData = {
   arms: { id: string; class_id: string; name: string }[];
   subjects: { id: string; division_id: string; code: string; name: string; is_active: boolean }[];
 };
-type View = "overview" | "executive" | "scores" | "results" | "finance" | "students" | "staff" | "attendance" | "admissions" | "website" | "academicSetup";
+type View = "overview" | "executive" | "scores" | "results" | "finance" | "students" | "import" | "staff" | "attendance" | "admissions" | "website" | "academicSetup";
 
 const VIEW_PERMISSION: Record<View, string[]> = {
   overview: ["executive.read", "academics.read", "finance.read", "admissions.manage", "parent.read", "student.read", "care.manage", "pickup.manage"],
@@ -45,6 +45,7 @@ const VIEW_PERMISSION: Record<View, string[]> = {
   results: ["results.read", "academics.read", "parent.read", "student.read"],
   finance: ["finance.read", "finance.manage"],
   students: ["academics.read", "registry.manage", "admissions.manage", "parent.read", "student.read"],
+  import: ["registry.manage"],
   staff: ["registry.manage"],
   attendance: ["academics.read", "academics.manage", "parent.read", "student.read"],
   admissions: ["admissions.manage"],
@@ -117,7 +118,7 @@ export default function PortalWorkspace() {
   }, [division, me, visibleViews]);
 
   const loadModuleData = useCallback(async () => {
-    if (!me || !visibleViews.includes(view) || view === "overview" || view === "executive" || view === "scores" || view === "results" || view === "finance") return;
+    if (!me || !visibleViews.includes(view) || view === "overview" || view === "executive" || view === "scores" || view === "results" || view === "finance" || view === "import") return;
     setError("");
     const endpoint: Record<Exclude<View, "overview">, string> = {
       executive: "/api/portal/executive",
@@ -125,6 +126,7 @@ export default function PortalWorkspace() {
       results: "/api/portal/results",
       finance: "/api/portal/finance",
       students: "/api/portal/students",
+      import: "/api/portal/import",
       staff: "/api/portal/staff",
       attendance: "/api/portal/attendance",
       admissions: "/api/portal/admissions",
@@ -254,7 +256,7 @@ export default function PortalWorkspace() {
           {me.roles.length === 0 && <span className="rounded-full bg-upwa-orange-100 px-3 py-1 text-xs font-semibold text-upwa-orange-900">Role assignment pending</span>}
         </div>
         <nav aria-label="Portal modules" className="mb-6 flex gap-2 overflow-x-auto pb-1">
-          {visibleViews.map((item) => <button key={item} onClick={() => { setView(item); setError(""); }} className={`rounded-xl border px-4 py-2.5 text-sm font-semibold capitalize whitespace-nowrap ${view === item ? "border-upwa-blue-700 bg-upwa-blue-700 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-upwa-blue-50"}`}>{item === "overview" ? "Overview" : item === "executive" ? "Command Console" : item === "scores" ? "Scores & Broadsheet" : item === "results" ? "Results Centre" : item === "finance" ? "Finance" : item === "website" ? "Website CMS" : item === "academicSetup" ? "Academic Setup" : item}</button>)}
+          {visibleViews.map((item) => <button key={item} onClick={() => { setView(item); setError(""); }} className={`rounded-xl border px-4 py-2.5 text-sm font-semibold capitalize whitespace-nowrap ${view === item ? "border-upwa-blue-700 bg-upwa-blue-700 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-upwa-blue-50"}`}>{item === "overview" ? "Overview" : item === "executive" ? "Command Console" : item === "scores" ? "Scores & Broadsheet" : item === "results" ? "Results Centre" : item === "finance" ? "Finance" : item === "website" ? "Website CMS" : item === "academicSetup" ? "Academic Setup" : item === "import" ? "Import data" : item}</button>)}
         </nav>
 
         {error && <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</div>}
@@ -282,6 +284,12 @@ export default function PortalWorkspace() {
           <><FinanceWorkspace division={division} permissions={permissions} /><ReconciliationWorkspace division={division} permissions={permissions} /></>
         ) : view === "students" ? (
           <StudentList students={students} classes={classes} division={division} canCreate={permissions.includes("registry.manage") && division !== "ALL"} onCreated={loadModuleData} />
+        ) : view === "import" ? (
+          division === "ALL" ? (
+            <Panel title="Choose one school division" body="Every import is written into one division at a time. Pick Primary / Early Years or Secondary in the school context menu at the top, then return here to load pupils, staff, parents or family links." />
+          ) : (
+            <ImportPanel division={division} onComplete={loadModuleData} />
+          )
         ) : view === "staff" ? (
           <StaffList staff={staff} division={division} onCreated={loadModuleData} />
         ) : view === "attendance" ? (
@@ -428,7 +436,6 @@ function StudentList({ students, classes, division, canCreate, onCreated }: { st
         <button disabled={saving} className="self-end rounded-lg bg-upwa-blue-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{saving ? "Saving…" : "Create pupil record"}</button>
       </form>{error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
     </section>}
-    {canCreate && <ImportPanel division={division} onComplete={onCreated} />}
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="border-b border-slate-200 p-5"><h2 className="font-bold text-upwa-navy">Student registry</h2><p className="mt-1 text-sm text-slate-600">Only records permitted by your account&apos;s role, school and guardian links appear here.</p></div>{students.length === 0 ? <p className="p-6 text-sm text-slate-500">No authorised pupil records are available in this context.</p> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-5 py-3">Admission no.</th><th className="px-5 py-3">Pupil</th><th className="px-5 py-3">Class</th><th className="px-5 py-3">Status</th></tr></thead><tbody className="divide-y divide-slate-100">{students.map((student) => <tr key={student.id}><td className="px-5 py-3 font-mono text-xs">{student.admission_number}</td><td className="px-5 py-3">{[student.first_name, student.middle_name, student.last_name].filter(Boolean).join(" ")}</td><td className="px-5 py-3">{student.current_class_id ? className.get(student.current_class_id) ?? "Assigned class" : "Unplaced"}</td><td className="px-5 py-3">{student.status}</td></tr>)}</tbody></table></div>}</section>
   </div>;
 }
